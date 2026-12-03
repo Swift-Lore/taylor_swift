@@ -998,7 +998,7 @@ const resetPagination = () => {
                 <Link
                   key={post.id}
                   to={`/post_details?id=${post.id}`}
-                  className="flex items-start gap-3 bg-[#ffe8e8] border border-[#ffcaca] rounded-lg px-3 py-2 hover:shadow-md transition-shadow duration-150 cursor-pointer"
+                  className="flex items-start gap-3 bg-[#fdf7f7] border border-[#e8c5c8] rounded-xl px-3 py-2 shadow-sm hover:shadow-md transition-shadow duration-150 cursor-pointer"
                 >
                   {/* date pill */}
                   <div className="shrink-0">
