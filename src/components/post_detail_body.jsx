@@ -475,7 +475,7 @@ const twitterUrls = event?.TWITTER
 
   {event.EVENT && (
     <h1
-      className="text-[29px] sm:text-4xl lg:text-[42px] font-semibold text-[#3d3051] leading-[1.15] tracking-[-0.025em] max-w-5xl"
+      className="text-[29px] sm:text-4xl lg:text-[42px] font-semibold text-[#3d3051] leading-[1.22] tracking-[-0.025em] max-w-5xl"
       style={{ fontFamily: '"Newsreader", Georgia, serif' }}
     >
       {event.EVENT}
