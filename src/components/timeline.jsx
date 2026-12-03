@@ -844,9 +844,17 @@ onContextMenu={() => {
         <div className="bg-gradient-to-br from-[#fce0e0] to-[#f8d7da] rounded-[13px] shadow-lg border border-[#e8c5c8] p-1">
           <div className="bg-white/80 backdrop-blur-sm rounded-[10px] p-3 border border-[#f0d0d3] relative">
             {/* Top date pill - not selectable */}
-            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 -translate-y-1/4 border border-[#8e3e3e] bg-white rounded-full px-3 py-1 text-sm text-[#8e3e3e] font-semibold shadow-md z-10 min-w-[150px] text-center no-text-highlight">
-              {formatDate(record?.fields?.DATE)}
-            </div>
+{approximateDate ? (
+  <div className="flex justify-center mb-2">
+    <span className="border border-[#c5cae9] bg-[#eef0fb] rounded-xl px-3 py-1 text-sm text-[#6b7db3] font-semibold shadow-sm max-w-full text-center no-text-highlight">
+      {approximateDate}
+    </span>
+  </div>
+) : (
+  <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 -translate-y-1/4 border border-[#8e3e3e] bg-white rounded-full px-3 py-1 text-sm text-[#8e3e3e] font-semibold shadow-md z-10 min-w-[150px] text-center no-text-highlight">
+    {formatDate(record?.fields?.DATE)}
+  </div>
+)}
 
             {/* Holiday badges - not selectable */}
             {holidayTags.length > 0 && (
