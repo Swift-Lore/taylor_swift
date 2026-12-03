@@ -1256,7 +1256,7 @@ allRecords.length > 0 && (
                 </div>
 
                 <div className="relative left-[37.5%] -translate-x-1/4 w-3/4">
-                  {records.filter(r => !isTorontoMode || new Date(r.fields?.DATE).getFullYear() === currentYear).map((record, index) => (
+                  {records.filter(r => !isTorontoMode || new Date(r.fields?.DATE).getUTCFullYear() === currentYear).map((record, index) => (
                     <div
                       key={`desktop-${record.id}`}
                       className="relative transition-all duration-300"
@@ -1272,7 +1272,7 @@ allRecords.length > 0 && (
             </div>
           )}
 
-          {isTorontoMode && records.some(r => new Date(r.fields?.DATE).getFullYear() !== currentYear) && (
+          {isTorontoMode && records.some(r => new Date(r.fields?.DATE).getUTCFullYear() !== currentYear) && (
             <div className="hidden md:flex justify-center my-4">
               <span className="rounded-full bg-[#e8ecf7] px-4 py-1.5 text-xs text-[#6b7db3] border border-[#c5cae9] shadow-sm font-medium">
                 Other years
@@ -1280,14 +1280,14 @@ allRecords.length > 0 && (
             </div>
           )}
 
-          {isTorontoMode && records.some(r => new Date(r.fields?.DATE).getFullYear() !== currentYear) && (
+          {isTorontoMode && records.some(r => new Date(r.fields?.DATE).getUTCFullYear() !== currentYear) && (
             <div className="hidden md:block min-h-0">
               <div className="relative flex justify-center">
                 <div className="absolute w-[2px] flex flex-col items-center h-full">
                   <div className="w-[5px] bg-[#8a9ad4] h-full"></div>
                 </div>
                 <div className="relative left-[37.5%] -translate-x-1/4 w-3/4">
-                  {records.filter(r => new Date(r.fields?.DATE).getFullYear() !== currentYear).map((record, index) => (
+                  {records.filter(r => new Date(r.fields?.DATE).getUTCFullYear() !== currentYear).map((record, index) => (
                     <div
                       key={`desktop-other-${record.id}`}
                       className="relative transition-all duration-300"
