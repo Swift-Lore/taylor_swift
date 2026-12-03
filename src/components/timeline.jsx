@@ -1334,7 +1334,7 @@ allRecords.length > 0 && (
 
         jumpToSection(`${prefix}${id}`)
       }}
-      className="pointer-events-auto w-full max-w-[230px] min-h-[44px] rounded-full bg-[#eef0fb] border border-[#c5cae9] px-4 py-2 text-base sm:text-sm font-medium text-[#3d3d6b] shadow-md cursor-pointer"
+      className="pointer-events-auto w-full max-w-[230px] h-11 md:h-8 rounded-full bg-[#eef0fb] border border-[#c5cae9] px-4 text-base md:text-sm font-medium text-[#6b7db3] shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#8a9ac7]"
     >
       <option value="">
         Jump to a year ({confirmedYears.length})
