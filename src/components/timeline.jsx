@@ -681,14 +681,14 @@ const handlePreviousDay = () => {
       const rawDate = record?.fields?.DATE
       if (!rawDate) return false
       const recordDate = new Date(rawDate)
-      return recordDate.getFullYear() === year
+      return recordDate.getUTCFullYear() === year
     })
 
     const otherYearRecords = fetched.filter((record) => {
       const rawDate = record?.fields?.DATE
       if (!rawDate) return false
       const recordDate = new Date(rawDate)
-      return recordDate.getFullYear() !== year
+      return recordDate.getUTCFullYear() !== year
     })
 
     setRecords([...exactYearRecords, ...otherYearRecords])
