@@ -947,6 +947,38 @@ onContextMenu={() => {
     </Link>
   )
 }
+const confirmedYearMap = new Map()
+
+records.forEach((record) => {
+  const rawDate = record.fields?.DATE
+  if (!rawDate) return
+
+  const year = new Date(rawDate).getUTCFullYear()
+  if (Number.isNaN(year)) return
+
+  if (!confirmedYearMap.has(year)) {
+    confirmedYearMap.set(year, {
+      year,
+      count: 0,
+      firstRecordId: record.id,
+    })
+  }
+
+  confirmedYearMap.get(year).count += 1
+})
+
+const confirmedYears = Array.from(confirmedYearMap.values())
+
+const showYearNavigation =
+  confirmedYears.length > 1 || approximateRecords.length > 0
+
+const jumpToSection = (id) => {
+  document.getElementById(id)?.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  })
+}
+
 const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
      // ===== JSX =====
   return (
@@ -990,7 +1022,81 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
       {/* Your existing visible timeline JSX */}
       <section className="w-full bg-[#e8ecf7] py-1 px-2 md:px-6 flex flex-col min-h-0">
         <div className="container mx-auto flex flex-col lg:flex-row lg:gap-6 min-h-0 flex-1">
-          <div className="flex-1 min-w-0">
+
+  {/* Desktop Left Sidebar */}
+  <aside className="hidden xl:block w-[176px] shrink-0 pt-[140px]">
+
+    {!isLoading && !isInitialLoad && showYearNavigation && (
+      <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl bg-white/50 border border-[#c5cae9] p-3 shadow-sm">
+
+        <h3 className="text-sm font-serif text-[#8e3e3e] text-center">
+          On This Day
+        </h3>
+
+        <p className="text-xs text-[#6b7db3] text-center mt-1">
+          {displayDate.toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+          })}
+        </p>
+
+        <p className="text-[10px] text-[#6b7db3] text-center mt-1">
+  {records.length} confirmed {records.length === 1 ? "event" : "events"}
+</p>
+
+<div className="border-t border-[#c5cae9] my-3" />
+
+        {confirmedYears.length > 0 && (
+          <>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#6b7db3] mb-2 px-1">
+              Jump to a year
+            </p>
+
+            <div className="flex flex-col gap-1">
+              {confirmedYears.map(({ year, count, firstRecordId }) => (
+                <button
+                  key={year}
+                  type="button"
+                  onClick={() =>
+                    jumpToSection(`desktop-event-${firstRecordId}`)
+                  }
+                  className="flex items-center justify-between rounded-lg px-2 py-1.5 text-xs font-medium text-[#3d3d6b] hover:bg-[#e8ecf7] transition-colors text-left"
+                >
+                  <span>{year}</span>
+
+                  <span className="bg-[#dce2f4] text-[#6b7db3] rounded-full px-2 py-0.5 text-[10px]">
+                    {count}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {approximateRecords.length > 0 && (
+          <>
+            <div className="border-t border-[#c5cae9] my-3" />
+
+            <button
+              type="button"
+              onClick={() => jumpToSection("around-this-time")}
+              className="w-full text-left rounded-lg bg-[#eef0fb] hover:bg-[#dde2f5] border border-[#c5cae9] px-2 py-2 text-xs text-[#6b7db3] font-medium transition-colors"
+            >
+              Around This Time ↓
+
+              <span className="block text-[10px] mt-1">
+                {approximateRecords.length} approximate {approximateRecords.length === 1 ? "event" : "events"}
+              </span>
+            </button>
+          </>
+        )}
+
+      </div>
+    )}
+
+  </aside>
+
+  <div className="flex-1 min-w-0">
 
           {/* Ad block — wrapper always stays mounted (keeps the reserved
               90px height stable), only the actual AdSlot inside toggles.
@@ -1132,18 +1238,32 @@ allRecords.length > 0 && (
     >
       <span className="hidden sm:inline">Next</span>
       <span className="sm:hidden">Next</span>
-      <ChevronRight size={10} />
+            <ChevronRight size={10} />
     </Button>
   </div>
- <div className="flex justify-center mt-2">
+
+  <div className="flex flex-wrap justify-center items-center gap-2 mt-2">
+
   <button
     type="button"
     onClick={() => setShowDateTools(true)}
-    className="rounded-full bg-[#8fa0cf] hover:bg-[#8396c9] text-white text-xs font-medium px-4 h-7 shadow-sm transition-colors whitespace-nowrap flex items-center gap-1.5"
+    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#eef0fb] hover:bg-[#dde2f5] border border-[#c5cae9] text-[#6b7db3] text-xs font-medium px-3 h-11 md:h-8 shadow-sm transition-colors whitespace-nowrap"
   >
-    <Calendar size={11} />
+    <Calendar size={12} />
     Date Tools
   </button>
+
+  {!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
+    <button
+      type="button"
+      onClick={() => jumpToSection("around-this-time")}
+      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#eef0fb] hover:bg-[#dde2f5] border border-[#c5cae9] text-[#6b7db3] text-xs font-medium px-3 h-11 md:h-8 shadow-sm transition-colors whitespace-nowrap"
+    >
+      Around This Time · {approximateRecords.length}
+      <span aria-hidden="true">↓</span>
+    </button>
+  )}
+
 </div>
   {isTorontoMode && (
   <div className="flex justify-center mt-2">
@@ -1193,23 +1313,62 @@ allRecords.length > 0 && (
   </div>
 </div>
 
-                    {/* Around This Time quick navigation */}
-{!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
-  <div className="flex justify-center mt-2 mb-3">
-    <button
-      type="button"
-      onClick={() =>
-        document.getElementById("around-this-time")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        })
-      }
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0fb] border border-[#c5cae9] px-3 py-1.5 text-xs font-medium text-[#6b7db3] shadow-sm hover:bg-[#dde2f5] transition-colors"
-    >
-      <Calendar size={12} />
-      Around This Time · {approximateRecords.length}
-      <span aria-hidden="true">↓</span>
-    </button>
+
+{/* Mobile and tablet year navigation */}
+{!isLoading && !isInitialLoad && confirmedYears.length > 1 && (
+  <div className="xl:hidden sticky top-2 z-20 flex justify-center mt-2 mb-3 px-2 pointer-events-none">
+
+    <div className="relative pointer-events-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-[#eef0fb] border border-[#c5cae9] px-3 h-11 md:h-8 text-xs font-medium text-[#6b7db3] shadow-sm focus-within:ring-2 focus-within:ring-[#8a9ac7]">
+
+      <span aria-hidden="true">
+        Jump to a year ({confirmedYears.length})
+      </span>
+
+      <ChevronRight
+        size={12}
+        className="rotate-90"
+        aria-hidden="true"
+      />
+
+      <select
+        aria-label="Jump to a year"
+        value=""
+        onChange={(e) => {
+          const id = e.target.value
+          if (!id) return
+
+          if (id === "around-this-time") {
+            jumpToSection(id)
+            return
+          }
+
+          const prefix = window.matchMedia("(min-width: 768px)").matches
+            ? "desktop-event-"
+            : "mobile-event-"
+
+          jumpToSection(`${prefix}${id}`)
+        }}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base"
+      >
+        <option value="">
+          Jump to a year
+        </option>
+
+        {confirmedYears.map(({ year, count, firstRecordId }) => (
+          <option key={year} value={firstRecordId}>
+            {year} — {count} {count === 1 ? "event" : "events"}
+          </option>
+        ))}
+
+        {approximateRecords.length > 0 && (
+          <option value="around-this-time">
+            Around This Time ({approximateRecords.length})
+          </option>
+        )}
+      </select>
+
+    </div>
+
   </div>
 )}
 
@@ -1243,7 +1402,8 @@ allRecords.length > 0 && (
   return (
     <div
       key={`mobile-${record.id}`}
-      className="relative"
+id={`mobile-event-${record.id}`}
+className="relative scroll-mt-20"
       style={{ marginBottom: showOtherYearsDivider ? "10px" : "16px" }}
     >
       {showOtherYearsDivider && (
@@ -1279,7 +1439,8 @@ allRecords.length > 0 && (
                   {records.filter(r => !isTorontoMode || new Date(r.fields?.DATE).getUTCFullYear() === currentYear).map((record, index) => (
                     <div
                       key={`desktop-${record.id}`}
-                      className="relative transition-all duration-300"
+id={`desktop-event-${record.id}`}
+className="relative transition-all duration-300 scroll-mt-20 xl:scroll-mt-8"
                       style={{ marginTop: index === 0 ? "0" : "40px" }}
                     >
                       <div className="transform scale-[0.90] origin-top -translate-x-1/4">
@@ -1310,7 +1471,8 @@ allRecords.length > 0 && (
                   {records.filter(r => new Date(r.fields?.DATE).getUTCFullYear() !== currentYear).map((record, index) => (
                     <div
                       key={`desktop-other-${record.id}`}
-                      className="relative transition-all duration-300"
+id={`desktop-event-${record.id}`}
+className="relative transition-all duration-300 scroll-mt-20 xl:scroll-mt-8"
                       style={{ marginTop: index === 0 ? "0" : "40px" }}
                     >
                       <div className="transform scale-[0.90] origin-top -translate-x-1/4">
@@ -1334,7 +1496,7 @@ allRecords.length > 0 && (
 {!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
   <section
   id="around-this-time"
-  className="w-full mt-8 mb-6 px-3 md:px-4 scroll-mt-6"
+  className="w-full mt-8 mb-6 px-3 md:px-4 scroll-mt-20 xl:scroll-mt-6"
 >
 
     <div className="max-w-xl mx-auto border-t border-[#c5cae9] pt-5">

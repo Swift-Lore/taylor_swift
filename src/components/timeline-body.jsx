@@ -931,17 +931,17 @@ const resetPagination = () => {
         <Link
           key={post.id}
           to={`/post_details?id=${post.id}`}
-          className="bg-[#ffe8e8] rounded-xl overflow-hidden border border-[#ffcaca] shadow-sm flex flex-col hover:shadow-lg transition-shadow duration-200 cursor-pointer h-full"
+          className="bg-[#fdf7f7] rounded-[13px] overflow-hidden border-[5px] border-[#f8d7da] ring-1 ring-[#e8c5c8] shadow-md flex flex-col hover:shadow-lg transition-shadow duration-200 cursor-pointer h-full"
         >
           <div className="relative pt-1 flex flex-col">
             {/* date pill */}
-            <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 bg-[#b66b6b] text-white text-xs font-medium px-2 py-1 rounded-full z-10">
+            <div className="self-center mt-1 mb-1 bg-white border border-[#b66b6b] text-[#8e3e3e] text-xs font-semibold px-3 py-1 rounded-full shadow-sm max-w-[92%] text-center">
               {post.date}
             </div>
 
             {/* title */}
-            <div className="px-4 pt-5 pb-1 mt-1">
-              <h3 className="text-[#8e3e3e]] font-medium text-sm text-center line-clamp-2">
+            <div className="px-3 pt-1 pb-2">
+              <h3 className="text-[#8e3e3e] font-bold text-sm text-center line-clamp-2">
                 {post.title}
               </h3>
             </div>
@@ -958,7 +958,7 @@ const resetPagination = () => {
             )}
           </div>
 
-          <div className="px-4 pb-4 pt-2 flex flex-col flex-grow border-t border-[#ffcaca]">
+          <div className="px-3 pb-3 pt-2 flex flex-col flex-grow border-t border-[#f0d0d3]">
             {post.notes && (
               <div className="text-[#4b4b63] text-xs mb-2 line-clamp-4 whitespace-pre-line">
                 {post.notes}
@@ -998,11 +998,11 @@ const resetPagination = () => {
                 <Link
                   key={post.id}
                   to={`/post_details?id=${post.id}`}
-                  className="flex items-start gap-3 bg-[#ffe8e8] border border-[#ffcaca] rounded-lg px-3 py-2 hover:shadow-md transition-shadow duration-150 cursor-pointer"
+                  className="flex items-start gap-3 bg-[#fdf7f7] border border-[#e8c5c8] rounded-xl px-3 py-2 shadow-sm hover:shadow-md transition-shadow duration-150 cursor-pointer"
                 >
                   {/* date pill */}
                   <div className="shrink-0">
-                    <div className="bg-white text-[#b91c1c] text-[11px] font-medium px-2 py-1 rounded-full text-center min-w-[88px]">
+                    <div className="bg-white border border-[#e8c5c8] text-[#8e3e3e] text-[11px] font-semibold px-2 py-1 rounded-full text-center min-w-[88px] shadow-sm">
                       {post.date}
                     </div>
                   </div>
