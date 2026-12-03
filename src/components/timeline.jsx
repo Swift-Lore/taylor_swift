@@ -1315,6 +1315,50 @@ allRecords.length > 0 && (
   </div>
 )}
 
+{/* Mobile and tablet year navigation */}
+{!isLoading && !isInitialLoad && confirmedYears.length > 1 && (
+  <div className="xl:hidden sticky top-2 z-20 flex justify-center mt-2 mb-3 px-2 pointer-events-none">
+
+    <select
+      aria-label="Jump to a year"
+      value=""
+      onChange={(e) => {
+        const id = e.target.value
+        if (!id) return
+
+        if (id === "around-this-time") {
+          jumpToSection(id)
+          return
+        }
+
+        const prefix = window.matchMedia("(min-width: 768px)").matches
+          ? "desktop-event-"
+          : "mobile-event-"
+
+        jumpToSection(`${prefix}${id}`)
+      }}
+      className="pointer-events-auto w-full max-w-[230px] min-h-[44px] rounded-full bg-[#eef0fb] border border-[#c5cae9] px-4 py-2 text-base sm:text-sm font-medium text-[#3d3d6b] shadow-md cursor-pointer"
+    >
+      <option value="">
+        Jump to a year ({confirmedYears.length})
+      </option>
+
+      {confirmedYears.map(({ year, count, firstRecordId }) => (
+        <option key={year} value={firstRecordId}>
+          {year} — {count} {count === 1 ? "event" : "events"}
+        </option>
+      ))}
+
+      {approximateRecords.length > 0 && (
+        <option value="around-this-time">
+          Around This Time ({approximateRecords.length})
+        </option>
+      )}
+    </select>
+
+  </div>
+)}
+
 {/* Mobile Timeline – only show when there are events */}
           {records.length > 0 && (
             <div className="md:hidden mt-1 px-3">
