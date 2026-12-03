@@ -1193,7 +1193,27 @@ allRecords.length > 0 && (
   </div>
 </div>
 
-                    {/* Mobile Timeline – only show when there are events */}
+                    {/* Around This Time quick navigation */}
+{!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
+  <div className="flex justify-center mt-2 mb-3">
+    <button
+      type="button"
+      onClick={() =>
+        document.getElementById("around-this-time")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        })
+      }
+      className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0fb] border border-[#c5cae9] px-3 py-1.5 text-xs font-medium text-[#6b7db3] shadow-sm hover:bg-[#dde2f5] transition-colors"
+    >
+      <Calendar size={12} />
+      Around This Time · {approximateRecords.length}
+      <span aria-hidden="true">↓</span>
+    </button>
+  </div>
+)}
+
+{/* Mobile Timeline – only show when there are events */}
           {records.length > 0 && (
             <div className="md:hidden mt-1 px-3">
               <div className="relative">
