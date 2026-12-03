@@ -1022,7 +1022,77 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
       {/* Your existing visible timeline JSX */}
       <section className="w-full bg-[#e8ecf7] py-1 px-2 md:px-6 flex flex-col min-h-0">
         <div className="container mx-auto flex flex-col lg:flex-row lg:gap-6 min-h-0 flex-1">
-          <div className="flex-1 min-w-0">
+
+  {/* Desktop Left Sidebar */}
+  <aside className="hidden xl:block w-[176px] shrink-0 pt-[140px]">
+
+    {!isLoading && !isInitialLoad && showYearNavigation && (
+      <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl bg-white/50 border border-[#c5cae9] p-3 shadow-sm">
+
+        <h3 className="text-sm font-serif text-[#8e3e3e] text-center">
+          On This Day
+        </h3>
+
+        <p className="text-xs text-[#6b7db3] text-center mt-1">
+          {displayDate.toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+          })}
+        </p>
+
+        <div className="border-t border-[#c5cae9] my-3" />
+
+        {confirmedYears.length > 0 && (
+          <>
+            <p className="text-[10px] font-semibold uppercase tracking-wide text-[#6b7db3] mb-2 px-1">
+              Jump to a year
+            </p>
+
+            <div className="flex flex-col gap-1">
+              {confirmedYears.map(({ year, count, firstRecordId }) => (
+                <button
+                  key={year}
+                  type="button"
+                  onClick={() =>
+                    jumpToSection(`desktop-event-${firstRecordId}`)
+                  }
+                  className="flex items-center justify-between rounded-lg px-2 py-1.5 text-xs font-medium text-[#3d3d6b] hover:bg-[#e8ecf7] transition-colors text-left"
+                >
+                  <span>{year}</span>
+
+                  <span className="bg-[#dce2f4] text-[#6b7db3] rounded-full px-2 py-0.5 text-[10px]">
+                    {count}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
+        {approximateRecords.length > 0 && (
+          <>
+            <div className="border-t border-[#c5cae9] my-3" />
+
+            <button
+              type="button"
+              onClick={() => jumpToSection("around-this-time")}
+              className="w-full text-left rounded-lg bg-[#eef0fb] hover:bg-[#dde2f5] border border-[#c5cae9] px-2 py-2 text-xs text-[#6b7db3] font-medium transition-colors"
+            >
+              Around This Time ↓
+
+              <span className="block text-[10px] mt-1">
+                {approximateRecords.length} approximate {approximateRecords.length === 1 ? "event" : "events"}
+              </span>
+            </button>
+          </>
+        )}
+
+      </div>
+    )}
+
+  </aside>
+
+  <div className="flex-1 min-w-0">
 
           {/* Ad block — wrapper always stays mounted (keeps the reserved
               90px height stable), only the actual AdSlot inside toggles.
