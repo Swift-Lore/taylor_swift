@@ -599,7 +599,7 @@ if (hasMoreRecords && currentOffsetIndex === offsetHistory.length - 1) {
 
 const formattedPosts = response.data.records.map((record) => ({
   id: record.id,
-  date: record.fields.DATE
+  date: record.fields["Display Date"]?.trim()   ? record.fields["Display Date"].trim()   : record.fields.DATE
     ? (() => {
         const date = new Date(record.fields.DATE)
         const options = {
@@ -752,7 +752,7 @@ if (hasMore && searchOffsetIndex === searchOffsetHistory.length - 1) {
 
         const formattedResults = response.data.records.map((record) => ({
           id: record.id,
-          date: record.fields.DATE
+          date: record.fields["Display Date"]?.trim()   ? record.fields["Display Date"].trim()   : record.fields.DATE
             ? (() => {
                 const date = new Date(record.fields.DATE)
                 const options = {
