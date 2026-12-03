@@ -483,7 +483,7 @@ const twitterUrls = event?.TWITTER
   )}
 
   {event.KEYWORDS && event.KEYWORDS.length > 0 && (
-    <div className="mt-4 flex flex-wrap justify-center gap-2">
+    <div className="mt-5 flex flex-wrap justify-start gap-2">
       {event.KEYWORDS.map((tag, index) => (
         <button
           key={index}
