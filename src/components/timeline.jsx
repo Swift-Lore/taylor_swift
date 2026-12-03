@@ -1427,7 +1427,7 @@ className="relative scroll-mt-20"
                     <div
                       key={`desktop-${record.id}`}
 id={`desktop-event-${record.id}`}
-className="relative transition-all duration-300 scroll-mt-8"
+className="relative transition-all duration-300 scroll-mt-20 xl:scroll-mt-8"
                       style={{ marginTop: index === 0 ? "0" : "40px" }}
                     >
                       <div className="transform scale-[0.90] origin-top -translate-x-1/4">
@@ -1459,7 +1459,7 @@ className="relative transition-all duration-300 scroll-mt-8"
                     <div
                       key={`desktop-other-${record.id}`}
 id={`desktop-event-${record.id}`}
-className="relative transition-all duration-300 scroll-mt-8"
+className="relative transition-all duration-300 scroll-mt-20 xl:scroll-mt-8"
                       style={{ marginTop: index === 0 ? "0" : "40px" }}
                     >
                       <div className="transform scale-[0.90] origin-top -translate-x-1/4">
