@@ -71,7 +71,7 @@ export function setEventMetadata(event, id) {
   const title = String(event.EVENT || "Taylor Swift Event").trim();
   const notes = typeof event.NOTES === "string" ? event.NOTES : "";
   const parsedDate = event.DATE ? new Date(event.DATE) : null;
-  const date = parsedDate && !Number.isNaN(parsedDate.getTime())
+  const date = event["Display Date"]?.trim()   ? event["Display Date"].trim()   : parsedDate && !Number.isNaN(parsedDate.getTime())
     ? parsedDate.toLocaleDateString("en-US", {
       month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
     }) : "";
