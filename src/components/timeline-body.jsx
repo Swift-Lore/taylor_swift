@@ -935,7 +935,7 @@ const resetPagination = () => {
         >
           <div className="relative pt-1 flex flex-col">
             {/* date pill */}
-            <div className="absolute -top-0.5 left-1/2 -translate-x-1/2 bg-[#b66b6b] text-white text-xs font-medium px-2 py-1 rounded-full z-10">
+            <div className="self-center mt-1 mb-1 bg-white border border-[#b66b6b] text-[#8e3e3e] text-xs font-semibold px-3 py-1 rounded-full shadow-sm max-w-[92%] text-center">
               {post.date}
             </div>
 
