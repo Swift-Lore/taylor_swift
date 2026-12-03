@@ -897,7 +897,13 @@ onContextMenu={() => {
               </>
             )}
 
-            {/* Main text content – this stays fully selectable */}
+            {approximateDate && (
+  <div className="text-center text-[10px] md:text-xs text-[#6b7db3] italic">
+    Exact date unknown
+  </div>
+)}
+
+{/* Main text content – this stays fully selectable */}
             <div
               className={`timeline-card-text flex flex-col gap-2.5 mt-3 ${
                 hasHoliday ? "md:mt-7" : "md:mt-3"
