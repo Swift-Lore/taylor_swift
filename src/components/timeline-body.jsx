@@ -1002,7 +1002,7 @@ const resetPagination = () => {
                 >
                   {/* date pill */}
                   <div className="shrink-0">
-                    <div className="bg-white text-[#b91c1c] text-[11px] font-medium px-2 py-1 rounded-full text-center min-w-[88px]">
+                    <div className="bg-white border border-[#e8c5c8] text-[#8e3e3e] text-[11px] font-semibold px-2 py-1 rounded-full text-center min-w-[88px] shadow-sm">
                       {post.date}
                     </div>
                   </div>
