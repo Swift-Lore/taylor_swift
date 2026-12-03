@@ -101,7 +101,7 @@ function AroundThisTime({ eventDate, currentPostId }) {
         onClick={handleClick}
       >
         <span className="inline-block bg-[#8a9ac7] text-white text-[10px] font-medium px-2 py-0.5 rounded-full mb-2">
-          {formatCardDate(record.fields?.DATE)}
+          {record.fields?.["Display Date"]?.trim() ||   formatCardDate(record.fields?.DATE)}
         </span>
         <p className="text-[#3d3d6b] font-medium text-xs leading-relaxed line-clamp-2">
           {record.fields?.EVENT || "Untitled Event"}
