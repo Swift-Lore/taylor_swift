@@ -175,7 +175,15 @@ function getRealDateFromTorontoDate(tnDate) {
 
 export default function Timeline() {
   const navigate = useNavigate()
-  const [records, setRecords] = useState([])
+  const [allRecords, setRecords] = useState([])
+
+const records = allRecords.filter(
+  (record) => !record.fields?.["Display Date"]?.trim()
+)
+
+const approximateRecords = allRecords.filter(
+  (record) => Boolean(record.fields?.["Display Date"]?.trim())
+)
   const [isLoading, setIsLoading] = useState(true)
   const [showCalendar, setShowCalendar] = useState(false)
   const [dateEventsMap, setDateEventsMap] = useState({})
@@ -673,14 +681,14 @@ const handlePreviousDay = () => {
       const rawDate = record?.fields?.DATE
       if (!rawDate) return false
       const recordDate = new Date(rawDate)
-      return recordDate.getFullYear() === year
+      return recordDate.getUTCFullYear() === year
     })
 
     const otherYearRecords = fetched.filter((record) => {
       const rawDate = record?.fields?.DATE
       if (!rawDate) return false
       const recordDate = new Date(rawDate)
-      return recordDate.getFullYear() !== year
+      return recordDate.getUTCFullYear() !== year
     })
 
     setRecords([...exactYearRecords, ...otherYearRecords])
@@ -758,6 +766,7 @@ const handlePreviousDay = () => {
 
 // ===== Card component =====
 const TimelineCard = ({ record, index }) => {
+  const approximateDate = record.fields?.["Display Date"]?.trim()
   const handleTagClick = (e, keyword) => {
     e.preventDefault()
     e.stopPropagation()
@@ -835,9 +844,17 @@ onContextMenu={() => {
         <div className="bg-gradient-to-br from-[#fce0e0] to-[#f8d7da] rounded-[13px] shadow-lg border border-[#e8c5c8] p-1">
           <div className="bg-white/80 backdrop-blur-sm rounded-[10px] p-3 border border-[#f0d0d3] relative">
             {/* Top date pill - not selectable */}
-            <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 -translate-y-1/4 border border-[#8e3e3e] bg-white rounded-full px-3 py-1 text-sm text-[#8e3e3e] font-semibold shadow-md z-10 min-w-[150px] text-center no-text-highlight">
-              {formatDate(record?.fields?.DATE)}
-            </div>
+{approximateDate ? (
+  <div className="flex justify-center mb-2">
+    <span className="border border-[#c5cae9] bg-[#eef0fb] rounded-xl px-3 py-1 text-sm text-[#6b7db3] font-semibold shadow-sm max-w-full text-center no-text-highlight">
+      {approximateDate}
+    </span>
+  </div>
+) : (
+  <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 -translate-y-1/4 border border-[#8e3e3e] bg-white rounded-full px-3 py-1 text-sm text-[#8e3e3e] font-semibold shadow-md z-10 min-w-[150px] text-center no-text-highlight">
+    {formatDate(record?.fields?.DATE)}
+  </div>
+)}
 
             {/* Holiday badges - not selectable */}
             {holidayTags.length > 0 && (
@@ -880,7 +897,13 @@ onContextMenu={() => {
               </>
             )}
 
-            {/* Main text content – this stays fully selectable */}
+            {approximateDate && (
+  <div className="text-center text-[10px] md:text-xs text-[#6b7db3] italic">
+    Exact date unknown
+  </div>
+)}
+
+{/* Main text content – this stays fully selectable */}
             <div
               className={`timeline-card-text flex flex-col gap-2.5 mt-3 ${
                 hasHoliday ? "md:mt-7" : "md:mt-3"
@@ -979,7 +1002,7 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
             {import.meta.env.PROD &&
               !isLoading &&
               !isInitialLoad &&
-              records.length > 0 && (
+allRecords.length > 0 && (
                 <AdSlot
                   variant="leaderboard"
                   maxWidthClass="max-w-6xl"
@@ -1183,12 +1206,12 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
                 <div className="relative w-full max-w-xl mx-auto z-10 pt-2">
                   {records.map((record, index) => {
   const rawDate = record?.fields?.DATE
-  const recordYear = rawDate ? new Date(rawDate).getFullYear() : null
+  const recordYear = rawDate ? new Date(rawDate).getUTCFullYear() : null
   const isExactYear = recordYear === currentYear
 
   const previousRecord = index > 0 ? records[index - 1] : null
   const previousRawDate = previousRecord?.fields?.DATE
-  const previousYear = previousRawDate ? new Date(previousRawDate).getFullYear() : null
+  const previousYear = previousRawDate ? new Date(previousRawDate).getUTCFullYear() : null
   const previousWasExactYear = previousYear === currentYear
 
   const showOtherYearsDivider =
@@ -1233,7 +1256,7 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
                 </div>
 
                 <div className="relative left-[37.5%] -translate-x-1/4 w-3/4">
-                  {records.filter(r => !isTorontoMode || new Date(r.fields?.DATE).getFullYear() === currentYear).map((record, index) => (
+                  {records.filter(r => !isTorontoMode || new Date(r.fields?.DATE).getUTCFullYear() === currentYear).map((record, index) => (
                     <div
                       key={`desktop-${record.id}`}
                       className="relative transition-all duration-300"
@@ -1249,7 +1272,7 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
             </div>
           )}
 
-          {isTorontoMode && records.some(r => new Date(r.fields?.DATE).getFullYear() !== currentYear) && (
+          {isTorontoMode && records.some(r => new Date(r.fields?.DATE).getUTCFullYear() !== currentYear) && (
             <div className="hidden md:flex justify-center my-4">
               <span className="rounded-full bg-[#e8ecf7] px-4 py-1.5 text-xs text-[#6b7db3] border border-[#c5cae9] shadow-sm font-medium">
                 Other years
@@ -1257,14 +1280,14 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
             </div>
           )}
 
-          {isTorontoMode && records.some(r => new Date(r.fields?.DATE).getFullYear() !== currentYear) && (
+          {isTorontoMode && records.some(r => new Date(r.fields?.DATE).getUTCFullYear() !== currentYear) && (
             <div className="hidden md:block min-h-0">
               <div className="relative flex justify-center">
                 <div className="absolute w-[2px] flex flex-col items-center h-full">
                   <div className="w-[5px] bg-[#8a9ad4] h-full"></div>
                 </div>
                 <div className="relative left-[37.5%] -translate-x-1/4 w-3/4">
-                  {records.filter(r => new Date(r.fields?.DATE).getFullYear() !== currentYear).map((record, index) => (
+                  {records.filter(r => new Date(r.fields?.DATE).getUTCFullYear() !== currentYear).map((record, index) => (
                     <div
                       key={`desktop-other-${record.id}`}
                       className="relative transition-all duration-300"
@@ -1279,13 +1302,48 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
               </div>
             </div>
           )}
-          {/* Empty state when no events for this date */}
-          {!isLoading && !isInitialLoad && records.length === 0 && (
-            <div className="text-center text-xs md:text-sm text-[#6b7db3] mt-3 mb-2 px-4">
-              No events are logged for this date yet. The archive is still growing, so check back soon.
-            </div>
-          )}
-          {/* Timeline meta / last updated */}
+          {/* Empty state when no confirmed events exist */}
+{!isLoading && !isInitialLoad && records.length === 0 && (
+  <div className="text-center text-xs md:text-sm text-[#6b7db3] mt-3 mb-2 px-4">
+    {approximateRecords.length > 0
+      ? "No confirmed events are logged for this exact date."
+      : "No events are logged for this date yet. The archive is still growing, so check back soon."}
+  </div>
+)}
+          {/* Around This Time — approximate historical dates */}
+{!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
+  <section className="w-full mt-8 mb-6 px-3 md:px-4">
+
+    <div className="max-w-xl mx-auto border-t border-[#c5cae9] pt-5">
+
+      <div className="bg-gradient-to-b from-[#eef0fb] to-[#e6eaf7] border border-[#c5cae9] rounded-2xl px-4 py-4 text-center shadow-sm">
+
+        <h2 className="text-xl md:text-2xl font-serif text-[#3d3d6b]">
+          Around This Time
+        </h2>
+
+        <p className="text-xs md:text-sm text-[#6b7db3] mt-1 leading-relaxed">
+          Moments in Taylor's history that occurred around this time,
+          but whose exact dates are unknown.
+        </p>
+
+      </div>
+
+      <div className="mt-2">
+        {approximateRecords.map((record, index) => (
+          <TimelineCard
+            key={`approximate-${record.id}`}
+            record={record}
+            index={index}
+          />
+        ))}
+      </div>
+
+    </div>
+  </section>
+)}
+
+{/* Timeline meta / last updated */}
 <div className="text-center text-[11px] md:text-xs text-[#6b7db3] mt-2 mb-2 px-4">
   Last updated: {SITE_UPDATES.lastUpdated} · Currently tracking{" "}
   <span className="font-semibold">{SITE_UPDATES.totalEvents}+</span> Taylor Swift events

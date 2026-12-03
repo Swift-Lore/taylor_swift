@@ -276,7 +276,9 @@ export const KNOWN_BROKEN_INSTAGRAM_SHORTCODES = [
   "C-VyDVMhrNH",
   "DPVTqeXDlzL",
   "DfNs0pdjxwq",
-  "DfNs0pdjxwq",
+ "DgdKLU7MDZP",
+"DgdIGN0BftT",
+"DgdMcUFBrGf",
 ];
 
 // X/Twitter accounts currently suspended. Add a handle here (lowercase,
@@ -377,7 +379,7 @@ export const InstagramFallbackLink = ({ url }) => (
     target="_blank"
     rel="noopener noreferrer"
     className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-[#b66b6b] hover:-translate-y-0.5 group"
-    style={{ width: "326px" }}
+    style={{ width: "326px", maxWidth: "100%", order: 999 }}
   >
     <div className="w-10 h-10 rounded-lg bg-gradient-to-tr from-[#f9ce67] via-[#e85a19] to-[#415dc3] flex items-center justify-center text-white shadow-sm flex-shrink-0">
       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -963,11 +965,29 @@ export const InstagramEmbed = ({ url }) => {
         return;
       }
 
-      const hasIframe = elRef.current?.querySelector("iframe");
-      if (hasIframe) {
-        clearInterval(interval);
-        return;
-      }
+      const iframe = elRef.current?.querySelector("iframe");
+
+if (iframe) {
+  const src = iframe.getAttribute("src") || "";
+
+  if (src.includes("utm_campaign=invalid")) {
+    clearInterval(interval);
+    setTimedOut(true);
+    return;
+  }
+
+  iframe.style.setProperty("width", "100%", "important");
+  iframe.style.setProperty("max-width", "100%", "important");
+  iframe.style.setProperty("min-width", "0", "important");
+  iframe.style.setProperty("position", "relative", "important");
+  iframe.style.setProperty("display", "block", "important");
+
+  if (attempts >= maxAttempts) {
+    clearInterval(interval);
+  }
+
+  return;
+}
       if (window.instgrm?.Embeds) {
         window.instgrm.Embeds.process();
       }
@@ -998,7 +1018,16 @@ export const InstagramEmbed = ({ url }) => {
     <div
       ref={elRef}
       className="instagram-container flex flex-col items-center"
-            style={{ width: "326px", overflow: "hidden" }}
+style={{
+  width: "326px",
+  maxWidth: "100%",
+  minWidth: 0,
+  flexShrink: 0,
+  position: "relative",
+  overflow: "hidden",
+  isolation: "isolate",
+  contain: "layout paint",
+}}
     >
       <blockquote
         className="instagram-media"

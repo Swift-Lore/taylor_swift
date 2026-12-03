@@ -74,7 +74,7 @@ const EventCard = ({ record }) => {
     >
       <div className="flex items-start gap-2">
         <span className="shrink-0 bg-[#8a9ac7] text-white text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap">
-          {formatDate(record.fields?.DATE)}
+          {record.fields?.["Display Date"]?.trim() ||   formatDate(record.fields?.DATE)}
         </span>
       </div>
       <h3 className="text-[#3d3d6b] font-medium text-xs mt-2 line-clamp-2 leading-relaxed">
@@ -124,10 +124,10 @@ export default function RecentEvents({ mobileTab }) {
             {
 
               params: {
-                filterByFormula: `AND(FIND('${key}', ARRAYJOIN({TRACKER}, ',')), IS_BEFORE({DATE}, DATEADD('${today}', 1, 'days')))`,
+                filterByFormula: `AND(FIND('${key}', ARRAYJOIN({TRACKER}, ',')), {Display Date} = BLANK(), IS_BEFORE({DATE}, DATEADD('${today}', 1, 'days')))`,
                 sort: [{ field: "DATE", direction: "desc" }],
                 pageSize: 1,
-                fields: ["DATE", "EVENT", "KEYWORDS", "TRACKER"],
+                fields: ["DATE", "Display Date", "EVENT", "KEYWORDS", "TRACKER"],
               },
             }
           )
@@ -142,7 +142,7 @@ export default function RecentEvents({ mobileTab }) {
                 filterByFormula: `IS_BEFORE({DATE}, DATEADD('${today}', 1, 'days'))`,
 sort: [{ field: "DATE", direction: "desc" }],
 pageSize: 4,
-                fields: ["DATE", "EVENT", "KEYWORDS"],
+                fields: ["DATE", "Display Date", "EVENT", "KEYWORDS"],
               },
             }
           ),
@@ -154,7 +154,7 @@ pageSize: 4,
                 filterByFormula: `IS_AFTER({DATE}, '${today}')`,
                 sort: [{ field: "DATE", direction: "asc" }],
                 pageSize: 10,
-                fields: ["DATE", "EVENT", "KEYWORDS"],
+                fields: ["DATE", "Display Date", "EVENT", "KEYWORDS"],
               },
             }
           ),
@@ -284,7 +284,7 @@ pageSize: 4,
                     </div>
                     <p className="text-[#3d3d6b] text-xs mt-1 line-clamp-1">{record.fields?.EVENT}</p>
                     <p className="text-[#8a9ac7] text-[10px] mt-0.5">
-                      {formatDate(record.fields?.DATE)}
+                      {record.fields?.["Display Date"]?.trim() ||   formatDate(record.fields?.DATE)}
                     </p>
                   </Link>
                 )
@@ -361,7 +361,7 @@ pageSize: 4,
                     </div>
                     <p className="text-[#3d3d6b] text-xs mt-1 line-clamp-1">{record.fields?.EVENT}</p>
                     <p className="text-[#8a9ac7] text-[10px] mt-0.5">
-                      {formatDate(record.fields?.DATE)}
+                      {record.fields?.["Display Date"]?.trim() ||   formatDate(record.fields?.DATE)}
                     </p>
                   </Link>
                 )

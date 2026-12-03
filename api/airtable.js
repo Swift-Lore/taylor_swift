@@ -3,7 +3,7 @@ const BASE_ID = 'appVhtDyx0VKlGbhy';
 const TABLES = {
   events: {
     name: 'Taylor Swift Master Tracker',
-    fields: ['DATE', 'EVENT', 'CATEGORY', 'LOCATION', 'IMAGE', 'KEYWORDS',
+    fields: ['DATE', 'Display Date', 'EVENT', 'CATEGORY', 'LOCATION', 'IMAGE', 'KEYWORDS',
       'NOTES', 'HOLIDAYS', 'TRACKER', 'SOURCES', 'INSTAGRAM', 'TWITTER',
       'TIKTOK', 'YOUTUBE', 'SHOW DISPLAY NAME', 'VENUE', 'Surprise Song 1',
       'Surprise Song 2', 'Eras Show #', 'GETTY EMBED', 'FACEBOOK EMBED'],

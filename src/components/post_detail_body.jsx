@@ -63,7 +63,7 @@ function AroundThisTime({ eventDate, currentPostId }) {
       after.setUTCDate(after.getUTCDate() + 3)
       const fmt = (d) => d.toISOString().split("T")[0]
       const res = await fetch(
-        `/api/airtable?table=events&filterByFormula=AND(IS_AFTER({DATE},'${fmt(before)}'),IS_BEFORE({DATE},'${fmt(after)}'))&sort[0][field]=DATE&sort[0][direction]=asc&fields[]=DATE&fields[]=EVENT&fields[]=KEYWORDS`
+        `/api/airtable?table=events&filterByFormula=AND(IS_AFTER({DATE},'${fmt(before)}'),IS_BEFORE({DATE},'${fmt(after)}'))&sort[0][field]=DATE&sort[0][direction]=asc&fields[]=DATE&fields[]=EVENT&fields[]=KEYWORDS&fields[]=Display%20Date`
       )
       const data = await res.json()
       const all = (data.records || []).filter(r => r.id !== currentPostId)
@@ -101,7 +101,7 @@ function AroundThisTime({ eventDate, currentPostId }) {
         onClick={handleClick}
       >
         <span className="inline-block bg-[#8a9ac7] text-white text-[10px] font-medium px-2 py-0.5 rounded-full mb-2">
-          {formatCardDate(record.fields?.DATE)}
+          {record.fields?.["Display Date"]?.trim() ||   formatCardDate(record.fields?.DATE)}
         </span>
         <p className="text-[#3d3d6b] font-medium text-xs leading-relaxed line-clamp-2">
           {record.fields?.EVENT || "Untitled Event"}
@@ -475,7 +475,7 @@ const twitterUrls = event?.TWITTER
   )}
   {event.DATE && (
     <p className="mt-1 text-sm md:text-base text-[#6b7db3]">
-      {formatEventDate(event.DATE)}
+      {event["Display Date"]?.trim() || formatEventDate(event.DATE)}
     </p>
   )}
 
