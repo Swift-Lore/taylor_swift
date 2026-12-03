@@ -1238,8 +1238,10 @@ allRecords.length > 0 && (
     >
       <span className="hidden sm:inline">Next</span>
       <span className="sm:hidden">Next</span>
-      <ChevronRight size={10} />
+            <ChevronRight size={10} />
     </Button>
+  </div>
+
   <div className="flex flex-wrap justify-center items-center gap-2 mt-2">
 
   <button
