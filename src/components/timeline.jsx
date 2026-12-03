@@ -1002,7 +1002,7 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
             {import.meta.env.PROD &&
               !isLoading &&
               !isInitialLoad &&
-              records.length > 0 && (
+allRecords.length > 0 && (
                 <AdSlot
                   variant="leaderboard"
                   maxWidthClass="max-w-6xl"
