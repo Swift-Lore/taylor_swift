@@ -1154,7 +1154,7 @@ export const BlueskyFallbackLink = ({ url }) => (
     target="_blank"
     rel="noopener noreferrer"
     className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-[#b66b6b] hover:-translate-y-0.5 group"
-    style={{ width: "326px" }}
+    style={{ width: "326px", maxWidth: "100%", order: 999 }}
   >
     <img
       src={getFaviconUrl("bsky.app")}
