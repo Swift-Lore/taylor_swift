@@ -154,7 +154,7 @@ pageSize: 4,
                 filterByFormula: `IS_AFTER({DATE}, '${today}')`,
                 sort: [{ field: "DATE", direction: "asc" }],
                 pageSize: 10,
-                fields: ["DATE", "EVENT", "KEYWORDS"],
+                fields: ["DATE", "Display Date", "EVENT", "KEYWORDS"],
               },
             }
           ),
