@@ -958,7 +958,7 @@ const resetPagination = () => {
             )}
           </div>
 
-          <div className="px-4 pb-4 pt-2 flex flex-col flex-grow border-t border-[#ffcaca]">
+          <div className="px-3 pb-3 pt-2 flex flex-col flex-grow border-t border-[#f0d0d3]">
             {post.notes && (
               <div className="text-[#4b4b63] text-xs mb-2 line-clamp-4 whitespace-pre-line">
                 {post.notes}
