@@ -402,7 +402,8 @@ export const TwitterFallbackCard = ({ url }) => {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className="microlink-card block w-full max-w-md mb-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-[#b66b6b] hover:-translate-y-1 group"
+style={{ order: suspendedNote ? 999 : 0 }}
+className="microlink-card block w-full max-w-md mb-2 rounded-xl border border-gray-200 bg-white p-4 shadow-sm hover:shadow-lg transition-all duration-300 hover:border-[#b66b6b] hover:-translate-y-1 group"
     >
       <div className="flex items-center gap-3">
         <img
