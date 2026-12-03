@@ -1117,8 +1117,8 @@ export const LinkPreview = ({ url }) => {
     if (videoId) {
       return (
         <div
-          className="rounded-lg overflow-hidden shadow-sm border border-[#c5cae9]"
-          style={{ width: "300px", aspectRatio: "16/9" }}
+          className="rounded-lg overflow-hidden shadow-sm border border-[#c5cae9] has-[.youtube-fallback-card]:order-[999]"
+style={{ width: "300px", aspectRatio: "16/9" }}
         >
           <YouTubeEmbed videoId={videoId} url={url} />
         </div>
