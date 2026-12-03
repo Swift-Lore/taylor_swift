@@ -1211,7 +1211,7 @@ allRecords.length > 0 && (
 
   const previousRecord = index > 0 ? records[index - 1] : null
   const previousRawDate = previousRecord?.fields?.DATE
-  const previousYear = previousRawDate ? new Date(previousRawDate).getFullYear() : null
+  const previousYear = previousRawDate ? new Date(previousRawDate).getUTCFullYear() : null
   const previousWasExactYear = previousYear === currentYear
 
   const showOtherYearsDivider =
