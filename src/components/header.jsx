@@ -97,7 +97,7 @@ export default function Header() {
             <img
               src="/images/swift_lore.png"
               alt="Swift Lore"
-              className="w-auto max-w-full h-[60px] md:h-[85px] object-contain logo-glow"
+              className="w-auto max-w-full h-[60px] md:h-[85px] object-contain" style={{ filter: "drop-shadow(0 2px 4px rgba(61, 61, 107, 0.45))" }}
             />
           </Link>
 
