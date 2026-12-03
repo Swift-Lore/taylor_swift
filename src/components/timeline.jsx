@@ -1240,16 +1240,28 @@ allRecords.length > 0 && (
       <span className="sm:hidden">Next</span>
       <ChevronRight size={10} />
     </Button>
-  </div>
- <div className="flex justify-center mt-2">
+  <div className="flex flex-wrap justify-center items-center gap-2 mt-2">
+
   <button
     type="button"
     onClick={() => setShowDateTools(true)}
-    className="rounded-full bg-[#8fa0cf] hover:bg-[#8396c9] text-white text-xs font-medium px-4 h-7 shadow-sm transition-colors whitespace-nowrap flex items-center gap-1.5"
+    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#eef0fb] hover:bg-[#dde2f5] border border-[#c5cae9] text-[#6b7db3] text-xs font-medium px-3 h-11 md:h-8 shadow-sm transition-colors whitespace-nowrap"
   >
-    <Calendar size={11} />
+    <Calendar size={12} />
     Date Tools
   </button>
+
+  {!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
+    <button
+      type="button"
+      onClick={() => jumpToSection("around-this-time")}
+      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#eef0fb] hover:bg-[#dde2f5] border border-[#c5cae9] text-[#6b7db3] text-xs font-medium px-3 h-11 md:h-8 shadow-sm transition-colors whitespace-nowrap"
+    >
+      Around This Time · {approximateRecords.length}
+      <span aria-hidden="true">↓</span>
+    </button>
+  )}
+
 </div>
   {isTorontoMode && (
   <div className="flex justify-center mt-2">
