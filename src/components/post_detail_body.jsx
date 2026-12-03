@@ -63,7 +63,7 @@ function AroundThisTime({ eventDate, currentPostId }) {
       after.setUTCDate(after.getUTCDate() + 3)
       const fmt = (d) => d.toISOString().split("T")[0]
       const res = await fetch(
-        `/api/airtable?table=events&filterByFormula=AND(IS_AFTER({DATE},'${fmt(before)}'),IS_BEFORE({DATE},'${fmt(after)}'))&sort[0][field]=DATE&sort[0][direction]=asc&fields[]=DATE&fields[]=EVENT&fields[]=KEYWORDS`
+        `/api/airtable?table=events&filterByFormula=AND(IS_AFTER({DATE},'${fmt(before)}'),IS_BEFORE({DATE},'${fmt(after)}'))&sort[0][field]=DATE&sort[0][direction]=asc&fields[]=DATE&fields[]=EVENT&fields[]=KEYWORDS&fields[]=Display%20Date`
       )
       const data = await res.json()
       const all = (data.records || []).filter(r => r.id !== currentPostId)
