@@ -1332,7 +1332,10 @@ allRecords.length > 0 && (
 )}
           {/* Around This Time — approximate historical dates */}
 {!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
-  <section className="w-full mt-8 mb-6 px-3 md:px-4">
+  <section
+  id="around-this-time"
+  className="w-full mt-8 mb-6 px-3 md:px-4 scroll-mt-6"
+>
 
     <div className="max-w-xl mx-auto border-t border-[#c5cae9] pt-5">
 
