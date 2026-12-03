@@ -1413,7 +1413,8 @@ className="relative transition-all duration-300 scroll-mt-8"
                   {records.filter(r => new Date(r.fields?.DATE).getUTCFullYear() !== currentYear).map((record, index) => (
                     <div
                       key={`desktop-other-${record.id}`}
-                      className="relative transition-all duration-300"
+id={`desktop-event-${record.id}`}
+className="relative transition-all duration-300 scroll-mt-8"
                       style={{ marginTop: index === 0 ? "0" : "40px" }}
                     >
                       <div className="transform scale-[0.90] origin-top -translate-x-1/4">
