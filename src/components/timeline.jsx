@@ -947,6 +947,38 @@ onContextMenu={() => {
     </Link>
   )
 }
+const confirmedYearMap = new Map()
+
+records.forEach((record) => {
+  const rawDate = record.fields?.DATE
+  if (!rawDate) return
+
+  const year = new Date(rawDate).getUTCFullYear()
+  if (Number.isNaN(year)) return
+
+  if (!confirmedYearMap.has(year)) {
+    confirmedYearMap.set(year, {
+      year,
+      count: 0,
+      firstRecordId: record.id,
+    })
+  }
+
+  confirmedYearMap.get(year).count += 1
+})
+
+const confirmedYears = Array.from(confirmedYearMap.values())
+
+const showYearNavigation =
+  confirmedYears.length > 1 || approximateRecords.length > 0
+
+const jumpToSection = (id) => {
+  document.getElementById(id)?.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  })
+}
+
 const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
      // ===== JSX =====
   return (
