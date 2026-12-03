@@ -147,7 +147,7 @@ export default function Header() {
               aria-current={isActive(path) ? "page" : undefined}
               className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                 isActive(path)
-                  ? "bg-[#fbeff7] text-[#8e3e3e] shadow-sm"
+                  ? "bg-[#f8d7da] text-[#8e3e3e] shadow-sm font-semibold"
                   : "text-[#3d3d6b] hover:bg-white/70"
               }`}
             >
