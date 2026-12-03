@@ -138,7 +138,7 @@ export default function Header() {
         {/* Desktop navigation */}
         <nav
           aria-label="Main navigation"
-          className="hidden md:flex items-center flex-wrap gap-1 mt-2 px-2 py-1.5 rounded-xl bg-[#eef0fb]/90 border border-[#c5cae9] shadow-sm"
+          className="hidden md:flex items-center justify-center flex-wrap gap-2 lg:gap-6 mt-2 px-3 py-1.5 rounded-xl bg-[#eef0fb]/90 border border-[#c5cae9] shadow-sm"
         >
           {NAV_ITEMS.map(({ label, path, icon: Icon }) => (
             <Link
