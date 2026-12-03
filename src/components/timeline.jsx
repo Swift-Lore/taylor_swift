@@ -1311,25 +1311,6 @@ allRecords.length > 0 && (
   </div>
 </div>
 
-                    {/* Around This Time quick navigation */}
-{!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
-  <div className="flex justify-center mt-2 mb-3">
-    <button
-      type="button"
-      onClick={() =>
-        document.getElementById("around-this-time")?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        })
-      }
-      className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0fb] border border-[#c5cae9] px-3 py-1.5 text-xs font-medium text-[#6b7db3] shadow-sm hover:bg-[#dde2f5] transition-colors"
-    >
-      <Calendar size={12} />
-      Around This Time · {approximateRecords.length}
-      <span aria-hidden="true">↓</span>
-    </button>
-  </div>
-)}
 
 {/* Mobile and tablet year navigation */}
 {!isLoading && !isInitialLoad && confirmedYears.length > 1 && (
