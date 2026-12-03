@@ -1318,42 +1318,56 @@ allRecords.length > 0 && (
 {!isLoading && !isInitialLoad && confirmedYears.length > 1 && (
   <div className="xl:hidden sticky top-2 z-20 flex justify-center mt-2 mb-3 px-2 pointer-events-none">
 
-    <select
-      aria-label="Jump to a year"
-      value=""
-      onChange={(e) => {
-        const id = e.target.value
-        if (!id) return
+    <div className="relative pointer-events-auto inline-flex items-center justify-center gap-1.5 rounded-full bg-[#eef0fb] border border-[#c5cae9] px-3 h-11 md:h-8 text-xs font-medium text-[#6b7db3] shadow-sm focus-within:ring-2 focus-within:ring-[#8a9ac7]">
 
-        if (id === "around-this-time") {
-          jumpToSection(id)
-          return
-        }
-
-        const prefix = window.matchMedia("(min-width: 768px)").matches
-          ? "desktop-event-"
-          : "mobile-event-"
-
-        jumpToSection(`${prefix}${id}`)
-      }}
-      className="pointer-events-auto w-full max-w-[230px] h-11 md:h-8 rounded-full bg-[#eef0fb] border border-[#c5cae9] px-4 text-base md:text-sm font-medium text-[#6b7db3] shadow-sm cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#8a9ac7]"
-    >
-      <option value="">
+      <span aria-hidden="true">
         Jump to a year ({confirmedYears.length})
-      </option>
+      </span>
 
-      {confirmedYears.map(({ year, count, firstRecordId }) => (
-        <option key={year} value={firstRecordId}>
-          {year} — {count} {count === 1 ? "event" : "events"}
-        </option>
-      ))}
+      <ChevronRight
+        size={12}
+        className="rotate-90"
+        aria-hidden="true"
+      />
 
-      {approximateRecords.length > 0 && (
-        <option value="around-this-time">
-          Around This Time ({approximateRecords.length})
+      <select
+        aria-label="Jump to a year"
+        value=""
+        onChange={(e) => {
+          const id = e.target.value
+          if (!id) return
+
+          if (id === "around-this-time") {
+            jumpToSection(id)
+            return
+          }
+
+          const prefix = window.matchMedia("(min-width: 768px)").matches
+            ? "desktop-event-"
+            : "mobile-event-"
+
+          jumpToSection(`${prefix}${id}`)
+        }}
+        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base"
+      >
+        <option value="">
+          Jump to a year
         </option>
-      )}
-    </select>
+
+        {confirmedYears.map(({ year, count, firstRecordId }) => (
+          <option key={year} value={firstRecordId}>
+            {year} — {count} {count === 1 ? "event" : "events"}
+          </option>
+        ))}
+
+        {approximateRecords.length > 0 && (
+          <option value="around-this-time">
+            Around This Time ({approximateRecords.length})
+          </option>
+        )}
+      </select>
+
+    </div>
 
   </div>
 )}
