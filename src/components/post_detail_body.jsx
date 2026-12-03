@@ -464,17 +464,22 @@ const twitterUrls = event?.TWITTER
   // ---- MAIN RENDER ----
   return (
     <div className="bg-[#e6edf7] py-8 md:py-12">
-      {/* Compact title/date block */}
-      <section className="max-w-4xl mx-auto px-4 mt-2 mb-8 text-center">
-  {event.EVENT && (
-    <h2 className="text-xl md:text-2xl font-serif text-[#8e3e3e] leading-snug">
-      {event.EVENT}
-    </h2>
-  )}
+      {/* Editorial event headline */}
+<section className="max-w-6xl mx-auto px-4 mt-2 mb-8 text-left">
+
   {event.DATE && (
-    <p className="mt-1 text-sm md:text-base text-[#6b7db3]">
+    <p className="text-xs md:text-sm font-semibold uppercase tracking-[0.15em] text-[#8e3e3e] mb-3">
       {event["Display Date"]?.trim() || formatEventDate(event.DATE)}
     </p>
+  )}
+
+  {event.EVENT && (
+    <h1
+      className="text-[29px] sm:text-4xl lg:text-[42px] font-semibold text-[#3d3051] leading-[1.15] tracking-[-0.025em] max-w-5xl"
+      style={{ fontFamily: '"Newsreader", Georgia, serif' }}
+    >
+      {event.EVENT}
+    </h1>
   )}
 
   {event.KEYWORDS && event.KEYWORDS.length > 0 && (
