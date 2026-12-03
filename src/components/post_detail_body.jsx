@@ -645,7 +645,17 @@ const twitterUrls = event?.TWITTER
     </div>
   )}
 
-  {/* No Notes Fallback */}
+  {/* Nearby Events */}
+{event?.DATE && (
+  <NearbyEvents
+    key={postId}
+    eventDate={event.DATE}
+    currentPostId={postId}
+    approximateDate={event["Display Date"]?.trim()}
+  />
+)}
+
+{/* No Notes Fallback */}
   {!event.NOTES && (
           <p className="mt-3 text-sm md:text-base text-[#8e3e3e] font-medium italic leading-relaxed px-2">
             No additional notes are available for this event yet, but more
