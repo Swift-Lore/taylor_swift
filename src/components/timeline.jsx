@@ -1389,7 +1389,8 @@ allRecords.length > 0 && (
   return (
     <div
       key={`mobile-${record.id}`}
-      className="relative"
+id={`mobile-event-${record.id}`}
+className="relative scroll-mt-20"
       style={{ marginBottom: showOtherYearsDivider ? "10px" : "16px" }}
     >
       {showOtherYearsDivider && (
