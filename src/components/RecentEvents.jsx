@@ -142,7 +142,7 @@ export default function RecentEvents({ mobileTab }) {
                 filterByFormula: `IS_BEFORE({DATE}, DATEADD('${today}', 1, 'days'))`,
 sort: [{ field: "DATE", direction: "desc" }],
 pageSize: 4,
-                fields: ["DATE", "EVENT", "KEYWORDS"],
+                fields: ["DATE", "Display Date", "EVENT", "KEYWORDS"],
               },
             }
           ),
