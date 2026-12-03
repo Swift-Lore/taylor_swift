@@ -755,7 +755,7 @@ export const YouTubeEmbed = ({ videoId, url, index = 0 }) => {
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="flex items-center gap-4 bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md hover:border-red-400 transition-all duration-200 group"
+        className="youtube-fallback-card order-[999] self-start flex items-center gap-4 bg-white rounded-xl border border-gray-200 p-4 shadow-sm hover:shadow-md hover:border-red-400 transition-all duration-200 group"
       >
         <div className="w-12 h-12 bg-red-600 rounded-xl flex items-center justify-center flex-shrink-0">
           <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
