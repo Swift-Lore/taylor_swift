@@ -681,7 +681,7 @@ const twitterUrls = event?.TWITTER
               return (
                 <div
                   key={index}
-                  className={isKnownBroken ? "" : "tiktok-wrapper"}
+                  className={isKnownBroken || !videoId ? "order-[999]" : "tiktok-wrapper"}
                 >
                   <TikTokEmbed url={cleanUrl} />
                 </div>
