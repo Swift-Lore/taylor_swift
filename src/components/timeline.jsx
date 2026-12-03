@@ -1040,7 +1040,11 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
           })}
         </p>
 
-        <div className="border-t border-[#c5cae9] my-3" />
+        <p className="text-[10px] text-[#6b7db3] text-center mt-1">
+  {records.length} confirmed {records.length === 1 ? "event" : "events"}
+</p>
+
+<div className="border-t border-[#c5cae9] my-3" />
 
         {confirmedYears.length > 0 && (
           <>
