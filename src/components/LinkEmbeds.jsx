@@ -1016,7 +1016,16 @@ if (iframe) {
     <div
       ref={elRef}
       className="instagram-container flex flex-col items-center"
-            style={{ width: "326px", overflow: "hidden" }}
+style={{
+  width: "326px",
+  maxWidth: "100%",
+  minWidth: 0,
+  flexShrink: 0,
+  position: "relative",
+  overflow: "hidden",
+  isolation: "isolate",
+  contain: "layout paint",
+}}
     >
       <blockquote
         className="instagram-media"
