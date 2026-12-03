@@ -124,7 +124,7 @@ export default function RecentEvents({ mobileTab }) {
             {
 
               params: {
-                filterByFormula: `AND(FIND('${key}', ARRAYJOIN({TRACKER}, ',')), IS_BEFORE({DATE}, DATEADD('${today}', 1, 'days')))`,
+                filterByFormula: `AND(FIND('${key}', ARRAYJOIN({TRACKER}, ',')), {Display Date} = BLANK(), IS_BEFORE({DATE}, DATEADD('${today}', 1, 'days')))`,
                 sort: [{ field: "DATE", direction: "desc" }],
                 pageSize: 1,
                 fields: ["DATE", "Display Date", "EVENT", "KEYWORDS", "TRACKER"],
