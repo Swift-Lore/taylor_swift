@@ -475,7 +475,7 @@ const twitterUrls = event?.TWITTER
   )}
   {event.DATE && (
     <p className="mt-1 text-sm md:text-base text-[#6b7db3]">
-      {formatEventDate(event.DATE)}
+      {event["Display Date"]?.trim() || formatEventDate(event.DATE)}
     </p>
   )}
 
