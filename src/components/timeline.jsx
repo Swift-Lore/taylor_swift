@@ -1310,7 +1310,40 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
       : "No events are logged for this date yet. The archive is still growing, so check back soon."}
   </div>
 )}
-          {/* Timeline meta / last updated */}
+          {/* Around This Time — approximate historical dates */}
+{!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
+  <section className="w-full mt-8 mb-6 px-3 md:px-4">
+
+    <div className="max-w-xl mx-auto border-t border-[#c5cae9] pt-5">
+
+      <div className="bg-gradient-to-b from-[#eef0fb] to-[#e6eaf7] border border-[#c5cae9] rounded-2xl px-4 py-4 text-center shadow-sm">
+
+        <h2 className="text-xl md:text-2xl font-serif text-[#3d3d6b]">
+          Around This Time
+        </h2>
+
+        <p className="text-xs md:text-sm text-[#6b7db3] mt-1 leading-relaxed">
+          Moments in Taylor's history that occurred around this time,
+          but whose exact dates are unknown.
+        </p>
+
+      </div>
+
+      <div className="mt-2">
+        {approximateRecords.map((record, index) => (
+          <TimelineCard
+            key={`approximate-${record.id}`}
+            record={record}
+            index={index}
+          />
+        ))}
+      </div>
+
+    </div>
+  </section>
+)}
+
+{/* Timeline meta / last updated */}
 <div className="text-center text-[11px] md:text-xs text-[#6b7db3] mt-2 mb-2 px-4">
   Last updated: {SITE_UPDATES.lastUpdated} · Currently tracking{" "}
   <span className="font-semibold">{SITE_UPDATES.totalEvents}+</span> Taylor Swift events
