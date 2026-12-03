@@ -722,11 +722,6 @@ const twitterUrls = event?.TWITTER
         </section>
       )}
 
-{/* Around This Time */}
-      {event?.DATE && (
-        <AroundThisTime eventDate={event.DATE} currentPostId={postId} />
-      )}
-
       {/* AdSense: Post Detail (inline) */}
       {import.meta.env.PROD && !!event && (
         <div className="max-w-4xl mx-auto px-4 mb-8">
