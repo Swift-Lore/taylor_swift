@@ -29,14 +29,12 @@ const formatEventDate = (isoDate) => {
   const d = new Date(isoDate);
   if (Number.isNaN(d.getTime())) return "";
 
-  const month = d.toLocaleString("en-US", {
-    month: "short",
+  return d.toLocaleDateString("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
     timeZone: "UTC",
   });
-  const day = String(d.getUTCDate()).padStart(2, "0");
-  const year = d.getUTCFullYear();
-
-  return `${month}-${day}-${year}`;
 };
 
 function AroundThisTime({ eventDate, currentPostId }) {
