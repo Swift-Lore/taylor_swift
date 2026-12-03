@@ -963,11 +963,29 @@ export const InstagramEmbed = ({ url }) => {
         return;
       }
 
-      const hasIframe = elRef.current?.querySelector("iframe");
-      if (hasIframe) {
-        clearInterval(interval);
-        return;
-      }
+      const iframe = elRef.current?.querySelector("iframe");
+
+if (iframe) {
+  const src = iframe.getAttribute("src") || "";
+
+  if (src.includes("utm_campaign=invalid")) {
+    clearInterval(interval);
+    setTimedOut(true);
+    return;
+  }
+
+  iframe.style.setProperty("width", "100%", "important");
+  iframe.style.setProperty("max-width", "100%", "important");
+  iframe.style.setProperty("min-width", "0", "important");
+  iframe.style.setProperty("position", "relative", "important");
+  iframe.style.setProperty("display", "block", "important");
+
+  if (attempts >= maxAttempts) {
+    clearInterval(interval);
+  }
+
+  return;
+}
       if (window.instgrm?.Embeds) {
         window.instgrm.Embeds.process();
       }
