@@ -175,7 +175,15 @@ function getRealDateFromTorontoDate(tnDate) {
 
 export default function Timeline() {
   const navigate = useNavigate()
-  const [records, setRecords] = useState([])
+  const [allRecords, setRecords] = useState([])
+
+const records = allRecords.filter(
+  (record) => !record.fields?.["Display Date"]?.trim()
+)
+
+const approximateRecords = allRecords.filter(
+  (record) => Boolean(record.fields?.["Display Date"]?.trim())
+)
   const [isLoading, setIsLoading] = useState(true)
   const [showCalendar, setShowCalendar] = useState(false)
   const [dateEventsMap, setDateEventsMap] = useState({})
