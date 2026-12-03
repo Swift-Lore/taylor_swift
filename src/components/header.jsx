@@ -1,360 +1,233 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import {
+  Menu,
+  X,
+  Search,
+  CalendarDays,
+  History,
+  Music2,
+  Heart,
+  Info,
+} from "lucide-react";
+
+const NAV_ITEMS = [
+  { label: "On This Day", path: "/", icon: CalendarDays },
+  { label: "Full Timeline", path: "/posts", icon: History },
+  { label: "Eras Tour Shows", path: "/eras-tour-shows", icon: Music2 },
+  { label: "T&T's Wedding", path: "/wedding", icon: Heart },
+  { label: "About & Contact", path: "/about", icon: Info },
+];
 
 export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [eventData, setEventData] = useState(null);
-  const isFullTimelinePage = location.pathname === "/posts";
-  const isEventPage = location.pathname === "/post_details";
-  const isErasPage = location.pathname === "/eras-tour-shows";
-  const isWeddingPage = location.pathname === "/wedding";
-  const showHero = !isFullTimelinePage && !isEventPage;
-  const isHomePage = location.pathname === "/";
+  const menuRef = useRef(null);
 
-  // Sync search box with ?q=
+  const urlQuery =
+    new URLSearchParams(location.search).get("q") || "";
+
+  const [searchQuery, setSearchQuery] = useState(urlQuery);
+
   useEffect(() => {
-    const urlParams = new URLSearchParams(location.search);
-    const queryFromUrl = urlParams.get("q");
-    if (queryFromUrl) {
-      setSearchQuery(queryFromUrl);
-    } else {
-      setSearchQuery("");
-    }
-  }, [location.search]);
+    setSearchQuery(urlQuery);
+  }, [urlQuery, location.pathname]);
 
-  // Fetch event data for event header
   useEffect(() => {
-    if (isEventPage) {
-      const searchParams = new URLSearchParams(location.search);
-      const postId = searchParams.get("id");
-
-      if (postId) {
-        const fetchEventData = async () => {
-          try {
-            const response = await fetch(
-              `/api/airtable?table=events&id=${encodeURIComponent(postId)}`
-            );
-
-            if (response.ok) {
-              const data = await response.json();
-              setEventData(data.fields);
-            }
-          } catch (error) {
-          }
-        };
-
-        fetchEventData();
-      }
-    }
-  }, [isEventPage, location.search]);
-
-  // Safe date formatting
-  const formatEventDate = (isoDate) => {
-    if (!isoDate) return "";
-
-    try {
-      const d = new Date(isoDate);
-      if (Number.isNaN(d.getTime())) return "";
-
-      const month = d.toLocaleString("en-US", {
-        month: "short",
-        timeZone: "UTC",
-      });
-      const day = String(d.getUTCDate()).padStart(2, "0");
-      const year = d.getUTCFullYear();
-
-      return `${month}-${day}-${year}`;
-    } catch (error) {
-      return "";
-    }
-  };
+    menuRef.current?.close();
+  }, [location.pathname, location.search]);
 
   const handleSearch = (e) => {
     e.preventDefault();
-    const trimmedQuery = searchQuery.trim();
-    if (!trimmedQuery) {
-      navigate("/");
-      return;
+
+    const query = searchQuery.trim();
+
+    if (!query) return;
+
+    navigate(`/?q=${encodeURIComponent(query)}`);
+  };
+
+  const isActive = (path) => {
+    if (path === "/") {
+      return (
+        (location.pathname === "/" ||
+          location.pathname === "/timeline") &&
+        !urlQuery
+      );
     }
 
-    const formattedQuery =
-      trimmedQuery.charAt(0).toUpperCase() + trimmedQuery.slice(1);
-
-    navigate(`/?q=${encodeURIComponent(formattedQuery)}`);
+    return location.pathname === path;
   };
 
-  const handleInputChange = (e) => setSearchQuery(e.target.value);
-
-  const handleKeyPress = (e) => {
-    if (e.key === "Enter") handleSearch(e);
+  const openMenu = () => {
+    menuRef.current?.showModal();
   };
 
-  const handleLogoClick = () => {
-    setSearchQuery("");
-    navigate("/");
+  const closeMenu = () => {
+    menuRef.current?.close();
   };
 
   return (
-    <header className="relative w-full bg-gradient-to-b from-[#9fa8f5] via-[#8a9ad4] to-[#e6edf7] pb-1 md:pb-2 shadow-[0_8px_20px_rgba(75,85,160,0.3)] fade-in-up overflow-visible">
-      {/* Smaller decorative glow */}
-      <div className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 md:left-12 md:translate-x-0 w-32 h-32 blur-xl bg-[radial-gradient(circle_at_center,_rgba(255,255,255,0.8),_rgba(148,163,233,0))] opacity-70" />
+    <header className="relative w-full bg-gradient-to-b from-[#9fa8f5] via-[#b6c1e3] to-[#e6edf7] shadow-sm">
 
-      <div className="max-w-6xl mx-auto px-3 sm:px-4 md:px-6 pt-2 md:pt-3 flex flex-col md:flex-row items-center justify-between gap-3 md:gap-4 relative">
-        {/* =============== FULL TIMELINE PAGE HEADER =============== */}
-        {isFullTimelinePage && !isEventPage && (
-          <>
-            {/* Mobile layout - more compact */}
-            <div className="w-full md:hidden flex flex-col items-center gap-3">
-              <button
-                type="button"
-                onClick={handleLogoClick}
-                className="cursor-pointer"
-              >
-                <img
-                  src="/images/swift_lore.png"
-                  alt="Swift-Lore"
-                  className="h-auto object-contain max-h-[100px] md:max-h-[120px] logo-glow"
-                  style={{ maxWidth: "220px" }}
-                />
-              </button>
+      {/* Main header */}
+      <div className="max-w-6xl mx-auto px-3 md:px-6 py-2">
 
-              <div className="flex gap-2">
-                <button
-                  onClick={() => navigate("/")}
-                  className="bg-white/90 text-[#8e3e3e] hover:bg-white rounded-full px-4 py-1 text-sm font-medium shadow-sm border border-white/70 transition-all whitespace-nowrap"
-                >
-                  Return to Home
-                </button>
-                <button
-                  onClick={() => navigate("/eras-tour-shows")}
-                  className="bg-white/90 text-[#8e3e3e] hover:bg-white rounded-full px-4 py-1 text-sm font-medium shadow-sm border border-white/70 transition-all whitespace-nowrap"
-                >
-                  Eras Tour Shows
-                </button>
-              </div>
+        <div className="grid grid-cols-[44px_minmax(0,1fr)_44px] md:grid-cols-[auto_minmax(0,1fr)] items-center gap-2 md:gap-6">
 
-              <h2 className="text-white text-xl md:text-2xl font-serif drop-shadow-lg tracking-wide text-center mt-1">
-                Taylor Swift&apos;s Career Timeline
-              </h2>
-            </div>
+          {/* Mobile menu button */}
+          <button
+            type="button"
+            onClick={openMenu}
+            aria-label="Open navigation menu"
+            aria-haspopup="dialog"
+            className="md:hidden w-11 h-11 flex items-center justify-center rounded-full text-[#3d3d6b] hover:bg-white/50 transition-colors"
+          >
+            <Menu size={24} />
+          </button>
 
-            {/* Desktop layout - more compact */}
-            <div className="hidden md:flex md:w-[55%] flex-col items-start">
-              <h2 className="text-white text-2xl md:text-3xl font-serif drop-shadow-lg tracking-wide text-left">
-                Taylor Swift&apos;s Career Timeline
-              </h2>
-            </div>
+          {/* Swift Lore logo */}
+          <Link
+            to="/"
+            className="flex justify-center md:justify-start"
+            aria-label="Swift Lore home"
+          >
+            <img
+              src="/images/swift_lore.png"
+              alt="Swift Lore"
+              className="w-auto max-w-full h-[60px] md:h-[85px] object-contain logo-glow"
+            />
+          </Link>
 
-            <div className="hidden md:flex md:w-[35%] justify-end">
-              <div className="flex flex-col items-center gap-1">
-                <button
-                  type="button"
-                  onClick={handleLogoClick}
-                  className="cursor-pointer flex justify-center"
-                >
-                  <img
-                    src="/images/swift_lore.png"
-                    alt="Swift-Lore"
-                    className="h-auto object-contain max-h-[100px] md:max-h-[120px] logo-glow"
-                    style={{ maxWidth: "220px" }}
-                  />
-                </button>
+          {/* Keeps mobile logo centered */}
+          <div className="md:hidden" />
 
-                <div className="flex gap-2 mt-1">
-                  <button
-                    onClick={() => navigate("/")}
-                    className="bg-white/90 text-[#8e3e3e] hover:bg-white rounded-full px-4 py-1 text-sm font-medium shadow-sm border border-white/70 transition-all whitespace-nowrap"
-                  >
-                    Return to Home
-                  </button>
-                  <button
-                    onClick={() => navigate("/eras-tour-shows")}
-                    className="bg-white/90 text-[#8e3e3e] hover:bg-white rounded-full px-4 py-1 text-sm font-medium shadow-sm border border-white/70 transition-all whitespace-nowrap"
-                  >
-                    Eras Tour Shows
-                  </button>
-                </div>
-              </div>
-            </div>
-          </>
-        )}
+          {/* Global search */}
+          <form
+            onSubmit={handleSearch}
+            role="search"
+            className="relative col-span-3 md:col-span-1 w-full md:max-w-sm md:justify-self-end"
+          >
+            <Search
+              size={17}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[#6b7db3]"
+              aria-hidden="true"
+            />
 
-        {/* =============== EVENT DETAILS PAGE HEADER =============== */}
-        {isEventPage && (
-          <>
-            {/* Mobile: more compact */}
-            <div className="w-full md:hidden flex flex-col items-center gap-3 mb-2">
-              <button
-                type="button"
-                onClick={handleLogoClick}
-                className="cursor-pointer"
-              >
-                <img
-                  src="/images/swift_lore.png"
-                  alt="Swift-Lore"
-                  className="h-auto object-contain max-h-[80px] logo-glow"
-                  style={{ maxWidth: "160px" }}
-                />
-              </button>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => navigate("/")}
-                  className="bg-white/90 text-[#8e3e3e] hover:bg-white rounded-full px-4 py-1 text-sm font-medium shadow-sm border border-white/70 transition-all whitespace-nowrap"
-                >
-                  Return to Home
-                </button>
-                <button
-                  onClick={() => navigate("/posts")}
-                  className="bg-white/90 text-[#8e3e3e] hover:bg-white rounded-full px-4 py-1 text-sm font-medium shadow-sm border border-white/70 transition-all whitespace-nowrap"
-                >
-                  View Full Timeline
-                </button>
-              </div>
-            </div>
+            <input
+              type="search"
+              aria-label="Search the Swift Lore archive"
+              placeholder="Search the archive..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full rounded-full bg-white/90 border border-white/70 py-2 pl-10 pr-20 text-sm text-[#3d3d6b] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#b66b6b]"
+            />
 
-            {/* Mobile: event title/date */}
-            <div className="w-full md:hidden flex flex-col items-center text-center">
-              <h2 className="text-white text-xl font-serif drop-shadow-lg tracking-wide">
-                {eventData?.EVENT || "Loading event..."}
-              </h2>
-              {eventData?.DATE && (
-                <p className="text-white/90 text-xs font-medium drop-shadow-md mt-0.5">
-                  {formatEventDate(eventData.DATE)}
-                </p>
-              )}
-            </div>
+            <button
+              type="submit"
+              className="absolute right-1 top-1/2 -translate-y-1/2 rounded-full bg-[#b66b6b] text-white px-3 py-1 text-xs font-medium hover:bg-[#a55e5e] transition-colors"
+            >
+              Search
+            </button>
+          </form>
 
-            {/* Desktop: more compact */}
-            <div className="hidden md:flex md:w-[55%] flex-col items-start">
-              <h2 className="text-white text-2xl md:text-3xl font-serif drop-shadow-lg tracking-wide text-left">
-                {eventData?.EVENT || "Loading event..."}
-              </h2>
-              {eventData?.DATE && (
-                <p className="text-white/90 text-xs md:text-sm font-medium drop-shadow-md text-left mt-0.5">
-                  {formatEventDate(eventData.DATE)}
-                </p>
-              )}
-            </div>
+        </div>
 
-            <div className="hidden md:flex md:w-[35%] flex-col items-end">
-              <div className="flex flex-col items-center w-full">
-                <button
-                  type="button"
-                  onClick={handleLogoClick}
-                  className="cursor-pointer flex justify-center w-full"
-                >
-                  <img
-                    src="/images/swift_lore.png"
-                    alt="Swift-Lore"
-                    className="h-auto object-contain max-h-[80px] md:max-h-[100px] logo-glow"
-                    style={{ maxWidth: "180px" }}
-                  />
-                </button>
+        {/* Desktop navigation */}
+        <nav
+          aria-label="Main navigation"
+          className="hidden md:flex items-center flex-wrap gap-1 mt-2"
+        >
+          {NAV_ITEMS.map(({ label, path, icon: Icon }) => (
+            <Link
+              key={path}
+              to={path}
+              aria-current={isActive(path) ? "page" : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                isActive(path)
+                  ? "bg-[#fbeff7] text-[#8e3e3e] shadow-sm"
+                  : "text-[#3d3d6b] hover:bg-white/70"
+              }`}
+            >
+              <Icon size={14} />
+              {label}
+            </Link>
+          ))}
+        </nav>
 
-                <div className="flex gap-2 mt-2 justify-center w-full">
-                  <button
-                    onClick={() => navigate("/")}
-                    className="bg-white/90 text-[#8e3e3e] hover:bg-white rounded-full px-4 py-1 text-sm font-medium shadow-sm border border-white/70 transition-all whitespace-nowrap"
-                  >
-                    Return to Home
-                  </button>
-                  <button
-                    onClick={() => navigate("/posts")}
-                    className="bg-white/90 text-[#8e3e3e] hover:bg-white rounded-full px-4 py-1 text-sm font-medium shadow-sm border border-white/70 transition-all whitespace-nowrap"
-                  >
-                    View Full Timeline
-                  </button>
-                </div>
-              </div>
-            </div>
-          </>
-        )}
-
-        {/* =============== HOME / ERAS / OTHER PAGES HERO HEADER =============== */}
-        {!isFullTimelinePage && !isEventPage && (
-          <>
-            {/* Centered logo banner - MORE COMPACT */}
-            <div className="w-full flex flex-col items-center relative z-20 overflow-visible">
-              <button
-                type="button"
-                onClick={handleLogoClick}
-                className="w-full max-w-[700px] cursor-pointer relative -mt-1 md:-mt-2"
-              >
-
-                {/* Smaller logo */}
-                <img
-                  src="/images/swift_lore.png"
-                  alt="Swift-Lore"
-                  className="w-full h-auto object-contain max-h-[100px] md:max-h-[120px] logo-glow"
-                />
-              </button>
-            </div>
-
-            {/* Home / Eras hero content - more compact */}
-            {showHero && (
-              <div className="w-full md:w-2/5 flex flex-col items-center md:items-start gap-2 text-center md:text-left relative z-20">
-                <div className="w-full max-w-sm">
-                  <form onSubmit={handleSearch} className="relative">
-                    <input
-                      type="text"
-                      placeholder="Search events, locations, categories..."
-                      value={searchQuery}
-                      onChange={handleInputChange}
-                      onKeyPress={handleKeyPress}
-                      className="w-full rounded-full py-1.5 pl-6 pr-4 text-sm bg-white/90 text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#fbb1c3]"
-                    />
-                  </form>
-                </div>
-
-                {/* More compact CTA row */}
-<div className="flex flex-col sm:flex-row gap-1.5 sm:gap-2">
-  {/* Home button – show on About/Eras/etc, NOT on actual home page */}
-  {!isHomePage && (
-    <button
-      className="bg-[#b66b6b] text-white hover:bg-[#a55e5e] rounded-full px-5 py-2 font-semibold text-sm w-full sm:w-auto shadow-sm transition-colors whitespace-nowrap"
-      onClick={() => navigate("/")}
-    >
-      Home
-    </button>
-  )}
-
-  {/* Full Timeline */}
-  <button
-    className="bg-[#b66b6b] text-white hover:bg-[#a55e5e] rounded-full px-5 py-2 font-semibold text-sm w-full sm:w-auto shadow-sm transition-colors whitespace-nowrap"
-    onClick={() => navigate("/posts")}
-  >
-    View Full Timeline
-  </button>
-
-  {/* Eras Tour Shows – hide on the Eras page itself */}
-  {!isErasPage && (
-    <button
-      className="bg-[#b66b6b] text-white hover:bg-[#a55e5e] rounded-full px-5 py-2 font-semibold text-sm w-full sm:w-auto shadow-sm transition-colors whitespace-nowrap"
-      onClick={() => navigate("/eras-tour-shows")}
-    >
-      Eras Tour Shows
-    </button>
-  )}
-
-  {/* T&T's Wedding – hide on the wedding page itself */}
-  {!isWeddingPage && (
-    <button
-      className="bg-[#b66b6b] text-white hover:bg-[#a55e5e] rounded-full px-5 py-2 font-semibold text-sm w-full sm:w-auto shadow-sm transition-colors whitespace-nowrap"
-      onClick={() => navigate("/wedding")}
-    >
-      T&amp;T's Wedding
-    </button>
-  )}
-</div>
-              </div>
-            )}
-          </>
-        )}
       </div>
+
+      {/* Mobile slide-out navigation */}
+      <dialog
+        ref={menuRef}
+        aria-labelledby="mobile-menu-heading"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) closeMenu();
+        }}
+        className="fixed inset-y-0 left-0 right-auto m-0 h-full max-h-none w-[85vw] max-w-[320px] p-0 bg-[#f6f3fb] shadow-2xl backdrop:bg-[#3d3d6b]/40"
+      >
+        <div className="flex flex-col min-h-full p-4">
+
+          {/* Drawer header */}
+          <div className="flex items-center justify-between mb-6">
+
+            <Link to="/" onClick={closeMenu}>
+              <img
+                src="/images/swift_lore.png"
+                alt="Swift Lore home"
+                className="w-[160px] h-auto object-contain"
+              />
+            </Link>
+
+            <button
+              type="button"
+              onClick={closeMenu}
+              aria-label="Close navigation menu"
+              className="w-10 h-10 rounded-full flex items-center justify-center text-[#3d3d6b] hover:bg-[#e6eaf7]"
+            >
+              <X size={22} />
+            </button>
+
+          </div>
+
+          <h2
+            id="mobile-menu-heading"
+            className="text-xs uppercase tracking-widest text-[#6b7db3] px-3 mb-3"
+          >
+            Explore Swift Lore
+          </h2>
+
+          <nav
+            aria-label="Mobile navigation"
+            className="flex flex-col gap-1"
+          >
+            {NAV_ITEMS.map(({ label, path, icon: Icon }) => (
+              <Link
+                key={path}
+                to={path}
+                onClick={closeMenu}
+                aria-current={isActive(path) ? "page" : undefined}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                  isActive(path)
+                    ? "bg-[#f9e4ec] text-[#8e3e3e]"
+                    : "text-[#3d3d6b] hover:bg-[#e6eaf7]"
+                }`}
+              >
+                <Icon size={19} />
+                {label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="mt-auto pt-8 text-center text-xs text-[#6b7db3]">
+            No era left behind. ✦
+          </div>
+
+        </div>
+      </dialog>
+
     </header>
   );
 }
