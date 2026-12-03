@@ -37,77 +37,155 @@ const formatEventDate = (isoDate) => {
   });
 };
 
-function AroundThisTime({ eventDate, currentPostId }) {
-  const navigate = useNavigate()
+function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
   const [isOpen, setIsOpen] = useState(false)
-  const [events, setEvents] = useState({ before: [], sameDay: [], after: [] })
-  const [loading, setLoading] = useState(false)
-  const [fetched, setFetched] = useState(false)
+  const [nearby, setNearby] = useState(null)
+  const [error, setError] = useState("")
 
-  const formatCardDate = (isoDate) => {
-    if (!isoDate) return ""
-    const d = new Date(isoDate)
-    return d.toLocaleDateString("en-US", { month: "short", day: "2-digit", year: "numeric", timeZone: "UTC" })
-  }
+  useEffect(() => {
+    if (!isOpen || nearby) return
 
-  const fetchEvents = async () => {
-    if (fetched) return
-    setLoading(true)
-    try {
-      const date = new Date(eventDate)
-      const before = new Date(date)
-      before.setUTCDate(before.getUTCDate() - 3)
-      const after = new Date(date)
-      after.setUTCDate(after.getUTCDate() + 3)
-      const fmt = (d) => d.toISOString().split("T")[0]
-      const res = await fetch(
-        `/api/airtable?table=events&filterByFormula=AND(IS_AFTER({DATE},'${fmt(before)}'),IS_BEFORE({DATE},'${fmt(after)}'))&sort[0][field]=DATE&sort[0][direction]=asc&fields[]=DATE&fields[]=EVENT&fields[]=KEYWORDS&fields[]=Display%20Date`
-      )
-      const data = await res.json()
-      const all = (data.records || []).filter(r => r.id !== currentPostId)
-      const eventDateStr = fmt(date)
-      const before3 = all.filter(r => r.fields?.DATE < eventDateStr).slice(-3)
-      const sameDay = all.filter(r => r.fields?.DATE?.startsWith(eventDateStr)).slice(0, 3)
-      const after3 = all.filter(r => r.fields?.DATE > eventDateStr).slice(0, 3)
-      setEvents({ before: before3, sameDay, after: after3 })
-      setFetched(true)
-    } catch (e) {
-      console.error(e)
-    } finally {
-      setLoading(false)
+    const controller = new AbortController()
+
+    const fetchEvents = async () => {
+      setError("")
+
+      try {
+        const date = new Date(eventDate)
+
+        const before = new Date(date)
+        before.setUTCDate(before.getUTCDate() - 3)
+
+        const after = new Date(date)
+        after.setUTCDate(after.getUTCDate() + 4)
+
+        const fmt = (d) => d.toISOString().split("T")[0]
+        const eventDateStr = fmt(date)
+
+        const formula = `AND(
+          OR(
+            IS_SAME({DATE}, '${fmt(before)}', 'day'),
+            IS_AFTER({DATE}, '${fmt(before)}')
+          ),
+          IS_BEFORE({DATE}, '${fmt(after)}')
+        )`
+
+        const allRecords = []
+        let offset
+
+        do {
+          const params = new URLSearchParams({
+            table: "events",
+            filterByFormula: formula,
+            "sort[0][field]": "DATE",
+            "sort[0][direction]": "asc",
+            pageSize: "100",
+          })
+
+          params.append("fields[]", "DATE")
+          params.append("fields[]", "Display Date")
+          params.append("fields[]", "EVENT")
+          params.append("fields[]", "KEYWORDS")
+
+          if (offset) params.set("offset", offset)
+
+          const res = await fetch(
+            `/api/airtable?${params.toString()}`,
+            { signal: controller.signal }
+          )
+
+          if (!res.ok) throw new Error("Unable to load nearby events")
+
+          const data = await res.json()
+
+          allRecords.push(...(data.records || []))
+          offset = data.offset
+
+        } while (offset && !controller.signal.aborted)
+
+        if (controller.signal.aborted) return
+
+        const all = allRecords.filter(
+          (record) => record.id !== currentPostId && record.fields?.DATE
+        )
+
+        const confirmed = all.filter(
+          (record) => !record.fields?.["Display Date"]?.trim()
+        )
+
+        const approximate = all.filter(
+          (record) => Boolean(record.fields?.["Display Date"]?.trim())
+        )
+
+        const getDate = (record) =>
+          record.fields.DATE.split("T")[0]
+
+        setNearby({
+          before: confirmed
+            .filter((record) => getDate(record) < eventDateStr)
+            .slice(-3),
+
+          sameDay: confirmed
+            .filter((record) => getDate(record) === eventDateStr),
+
+          after: confirmed
+            .filter((record) => getDate(record) > eventDateStr)
+            .slice(0, 3),
+
+          approximate,
+        })
+
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError("Nearby events could not be loaded. Close and reopen to try again.")
+        }
+      }
     }
-  }
 
-  const handleToggle = () => {
-    if (!isOpen && !fetched) fetchEvents()
-    setIsOpen(prev => !prev)
-  }
+    fetchEvents()
 
-  const total = events.before.length + events.sameDay.length + events.after.length
+    return () => controller.abort()
+
+  }, [isOpen, eventDate, currentPostId, nearby])
+
+  const total = nearby
+    ? nearby.before.length +
+      nearby.sameDay.length +
+      nearby.after.length +
+      nearby.approximate.length
+    : 0
 
   const EventCard = ({ record }) => {
-    const handleClick = (e) => {
-      const sel = window.getSelection()
-      if (sel && sel.toString().length > 0) e.preventDefault()
-    }
+    const override = record.fields?.["Display Date"]?.trim()
+
     return (
       <a
         href={`/post_details?id=${record.id}`}
-        className="block w-full text-left bg-[#eef0fb] border border-[#c5cae9] rounded-xl p-3 hover:shadow-md hover:border-[#8a9ac7] transition-all duration-200"
-        draggable={false}
-        onDragStart={(e) => e.preventDefault()}
-        onClick={handleClick}
+        className="block text-left bg-white/80 border border-[#c5cae9] rounded-xl p-3 hover:shadow-md hover:border-[#8a9ac7] transition-all"
       >
-        <span className="inline-block bg-[#8a9ac7] text-white text-[10px] font-medium px-2 py-0.5 rounded-full mb-2">
-          {record.fields?.["Display Date"]?.trim() ||   formatCardDate(record.fields?.DATE)}
+        <span className="inline-block rounded-full bg-[#e8ecf7] border border-[#c5cae9] text-[#6b7db3] text-[10px] font-semibold px-2 py-0.5 mb-2">
+          {override || formatEventDate(record.fields.DATE)}
         </span>
-        <p className="text-[#3d3d6b] font-medium text-xs leading-relaxed line-clamp-2">
+
+        {override && (
+          <p className="text-[10px] italic text-[#6b7db3] mb-1">
+            Exact date unknown
+          </p>
+        )}
+
+        <p className="text-[#3d3051] font-semibold text-sm leading-relaxed">
           {record.fields?.EVENT || "Untitled Event"}
         </p>
+
         {record.fields?.KEYWORDS?.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-2">
-            {record.fields.KEYWORDS.slice(0, 2).map((kw, i) => (
-              <span key={i} className="bg-[#c5cae9] text-[#3d3d6b] text-[10px] px-1.5 py-0.5 rounded-full">{kw}</span>
+            {record.fields.KEYWORDS.slice(0, 2).map((keyword, index) => (
+              <span
+                key={index}
+                className="bg-[#c5cae9] text-[#3d3d6b] text-[10px] px-2 py-0.5 rounded-full"
+              >
+                {keyword}
+              </span>
             ))}
           </div>
         )}
@@ -115,59 +193,129 @@ function AroundThisTime({ eventDate, currentPostId }) {
     )
   }
 
+  const EventGroup = ({ title, records, className = "" }) => (
+    <div className={className}>
+      <h3 className="text-xs font-semibold uppercase tracking-wide text-[#6b7db3] mb-2">
+        {title}
+        {records.length > 0 && ` · ${records.length}`}
+      </h3>
+
+      {records.length > 0 ? (
+        <div className="space-y-2">
+          {records.map((record) => (
+            <EventCard key={record.id} record={record} />
+          ))}
+        </div>
+      ) : (
+        <p className="text-xs text-[#6b7db3] italic">
+          No events logged.
+        </p>
+      )}
+    </div>
+  )
+
   return (
-    <div className="max-w-4xl mx-auto px-4 mb-8">
+    <div className="mt-5">
+
+      {/* Nearby Events toggle */}
       <button
         type="button"
-        onClick={handleToggle}
-        className="w-full flex items-center justify-between bg-white/70 border border-[#e3d5dd] rounded-xl px-4 py-3 hover:bg-white/90 transition-colors"
+        onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen}
+        aria-controls="nearby-events-panel"
+        className="inline-flex items-center gap-2 rounded-full bg-[#eef0fb] border border-[#c5cae9] text-[#6b7db3] px-4 py-2 text-xs font-semibold shadow-sm hover:bg-[#dde2f5] transition-colors"
       >
-        <span className="flex flex-col items-start">
-          <span className="text-sm font-semibold text-[#8e3e3e] flex items-center gap-2">
-            📅 Around This Time
-            {fetched && total > 0 && (
-              <span className="bg-[#8a9ac7] text-white text-[10px] px-2 py-0.5 rounded-full">{total}</span>
-            )}
+        <span aria-hidden="true">📅</span>
+        Nearby Events
+
+        {nearby && total > 0 && (
+          <span className="bg-[#8a9ac7] text-white rounded-full px-2 py-0.5 text-[10px]">
+            {total}
           </span>
-          <span className="text-[10px] text-[#6b7db3] mt-0.5">
-            {isOpen ? "Collapse" : "Expand to see other events around this time"}
-          </span>
+        )}
+
+        <span aria-hidden="true">
+          {isOpen ? "▴" : "▾"}
         </span>
-        <span className="text-[#8e3e3e] text-sm">{isOpen ? "▲" : "▼"}</span>
       </button>
 
+      {/* Expanded nearby events */}
       {isOpen && (
-        <div className="mt-3 bg-white/60 border border-[#c5cae9] rounded-xl p-4">
-          {loading ? (
-            <div className="flex justify-center py-4">
-              <div className="w-6 h-6 border-2 border-[#8a9ac7] border-t-transparent rounded-full animate-spin" />
-            </div>
+        <div
+          id="nearby-events-panel"
+          className="mt-3 rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm"
+        >
+          <h2
+            className="text-xl font-semibold text-[#3d3051] mb-1"
+            style={{ fontFamily: '"Newsreader", Georgia, serif' }}
+          >
+            Explore nearby events
+          </h2>
+
+          <p className="text-xs text-[#6b7db3] mb-4">
+            {approximateDate
+              ? "Explore the three days on either side of this event's assigned archive date."
+              : "Explore other events from this day and the three days before and after."}
+          </p>
+
+          {error ? (
+            <p className="text-sm text-[#8e3e3e]">{error}</p>
+          ) : !nearby ? (
+            <p className="text-sm text-[#6b7db3]">
+              Loading nearby events...
+            </p>
           ) : total === 0 ? (
-            <p className="text-center text-sm text-[#6b7db3] py-2">No nearby events found.</p>
+            <p className="text-sm text-[#6b7db3]">
+              No nearby events found.
+            </p>
           ) : (
-            <div className="space-y-4">
-              {events.before.length > 0 && (
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-[#6b7db3] font-semibold mb-2">Before</p>
-                  <div className="space-y-2">{events.before.map(r => <EventCard key={r.id} record={r} />)}</div>
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <EventGroup
+                  title={approximateDate ? "Assigned Date" : "Same Day"}
+                  records={nearby.sameDay}
+                  className="md:order-2"
+                />
+
+                <EventGroup
+                  title="Before"
+                  records={nearby.before}
+                  className="md:order-1"
+                />
+
+                <EventGroup
+                  title="After"
+                  records={nearby.after}
+                  className="md:order-3"
+                />
+
+              </div>
+
+              {nearby.approximate.length > 0 && (
+                <div className="mt-5 pt-4 border-t border-[#c5cae9]">
+
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[#6b7db3] mb-1">
+                    Approximate Dates
+                  </h3>
+
+                  <p className="text-xs text-[#6b7db3] mb-3">
+                    These events are placed nearby in the archive, but their exact dates are unknown.
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {nearby.approximate.map((record) => (
+                      <EventCard key={record.id} record={record} />
+                    ))}
+                  </div>
+
                 </div>
               )}
-              {events.sameDay.length > 0 && (
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-[#6b7db3] font-semibold mb-2">Same Day</p>
-                  <div className="space-y-2">{events.sameDay.map(r => <EventCard key={r.id} record={r} />)}</div>
-                </div>
-              )}
-              {events.after.length > 0 && (
-                <div>
-                  <p className="text-[10px] uppercase tracking-wide text-[#6b7db3] font-semibold mb-2">After</p>
-                  <div className="space-y-2">{events.after.map(r => <EventCard key={r.id} record={r} />)}</div>
-                </div>
-              )}
-            </div>
+            </>
           )}
         </div>
       )}
+
     </div>
   )
 }
