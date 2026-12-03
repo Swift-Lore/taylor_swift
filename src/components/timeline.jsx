@@ -1206,7 +1206,7 @@ allRecords.length > 0 && (
                 <div className="relative w-full max-w-xl mx-auto z-10 pt-2">
                   {records.map((record, index) => {
   const rawDate = record?.fields?.DATE
-  const recordYear = rawDate ? new Date(rawDate).getFullYear() : null
+  const recordYear = rawDate ? new Date(rawDate).getUTCFullYear() : null
   const isExactYear = recordYear === currentYear
 
   const previousRecord = index > 0 ? records[index - 1] : null
