@@ -766,6 +766,7 @@ const handlePreviousDay = () => {
 
 // ===== Card component =====
 const TimelineCard = ({ record, index }) => {
+  const approximateDate = record.fields?.["Display Date"]?.trim()
   const handleTagClick = (e, keyword) => {
     e.preventDefault()
     e.stopPropagation()
