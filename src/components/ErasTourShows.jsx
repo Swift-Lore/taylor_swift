@@ -628,7 +628,9 @@ styles={{
       {/* If no show at all */}
       {!loading && !selectedShow && !error && (
         <p className="text-sm text-[#6b7db3] italic mt-4">
-          No Eras Tour shows found.
+          {requestedShowId
+  ? "This Eras Tour show could not be found. Please select another show above."
+  : "No Eras Tour shows found."}
         </p>
       )}
     </section>
