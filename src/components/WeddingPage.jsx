@@ -479,26 +479,61 @@ export default function WeddingPage() {
         {/* Tab toggle */}
         <div className="flex justify-center gap-2 mb-6">
           <button
-            onClick={() => switchTab("guests")}
-            className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
-              activeTab === "guests"
-                ? "bg-[#8a9ac7] text-white"
-                : "bg-white text-[#6b7db3] border border-[#c5cae9]"
-            }`}
-          >
-            Guest List
-          </button>
-          <button
-            onClick={() => switchTab("details")}
-            className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
-              activeTab === "details"
-                ? "bg-[#b66b6b] text-white"
-                : "bg-white text-[#6b7db3] border border-[#c5cae9]"
-            }`}
-          >
-            Wedding Details
-          </button>
-        </div>
+            {/* Wedding Introduction */}
+<header className="text-center mb-5">
+
+  <p className="text-[10px] md:text-xs uppercase tracking-[0.25em] font-medium text-[#b66b6b] mb-2">
+    ♡ It&apos;s a love story ♡
+  </p>
+
+  <h1 className="font-serif text-[28px] md:text-[42px] font-bold leading-tight text-[#3d3d6b]">
+    Taylor &amp; Travis&apos;s Wedding
+  </h1>
+
+  <div
+    className="flex items-center justify-center gap-3 my-3"
+    aria-hidden="true"
+  >
+    <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+    <span className="text-[#b66b6b] text-base">♡</span>
+    <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+  </div>
+
+  <p className="text-[#596995] text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+    Explore the guest list, special moments and details from
+    Taylor and Travis&apos;s wedding.
+  </p>
+
+</header>
+
+{/* Main wedding navigation */}
+<div className="flex justify-center border-b border-[#c5cae9] mb-5">
+  <button
+    type="button"
+    onClick={() => switchTab("guests")}
+    aria-pressed={activeTab === "guests"}
+    className={`px-5 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] transition-colors ${
+      activeTab === "guests"
+        ? "border-[#b66b6b] text-[#8e3e3e]"
+        : "border-transparent text-[#6b7db3] hover:text-[#3d3d6b]"
+    }`}
+  >
+    Guest List
+  </button>
+
+  <button
+    type="button"
+    onClick={() => switchTab("details")}
+    aria-pressed={activeTab === "details"}
+    className={`px-5 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] transition-colors ${
+      activeTab === "details"
+        ? "border-[#b66b6b] text-[#8e3e3e]"
+        : "border-transparent text-[#6b7db3] hover:text-[#3d3d6b]"
+    }`}
+  >
+    Wedding Details
+  </button>
+</div>
 
         {/* Card / Compact view toggle — only relevant on Guest List */}
         {activeTab === "guests" && !loading && (
