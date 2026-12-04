@@ -748,7 +748,205 @@ styles={{
   />
 )}
       
-      {/* If no show at all */}
+      
+{/* Song and Outfit History Popup */}
+<dialog
+  ref={historyDialogRef}
+  onClose={() => setHistoryPopup(null)}
+  onClick={(e) => {
+    if (e.target === e.currentTarget) {
+      historyDialogRef.current?.close();
+    }
+  }}
+  aria-labelledby="tour-history-title"
+  className="m-auto w-[calc(100%_-_24px)] max-w-lg max-h-[85dvh] rounded-2xl border border-[#c5cae9] bg-[#fafafd] p-0 shadow-xl backdrop:bg-black/40 overflow-y-auto"
+>
+
+  {historyPopup && (
+    <div className="p-5 md:p-7">
+
+      {/* Close Button */}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          autoFocus
+          aria-label="Close history"
+          onClick={() =>
+            historyDialogRef.current?.close()
+          }
+          className="w-8 h-8 flex items-center justify-center rounded-full bg-[#eef0fb] text-[#3d3d6b] hover:bg-[#dce2f4] transition-colors"
+        >
+          ✕
+        </button>
+      </div>
+
+      {/* Popup Heading */}
+      <header className="text-center mb-5">
+
+        <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#6b7db3] mb-2">
+          {historyPopup.type === "outfit"
+            ? "✦ Outfit History ✦"
+            : "✦ Surprise Song History ✦"}
+        </p>
+
+        <h2
+          id="tour-history-title"
+          className="font-serif text-2xl md:text-3xl font-bold text-[#3d3d6b] leading-tight"
+        >
+          {historyPopup.title}
+        </h2>
+
+        {historyPopup.subtitle && (
+          <p className="text-sm text-[#8e3e3e] mt-2">
+            {historyPopup.subtitle}
+          </p>
+        )}
+
+        <div
+          className="flex items-center justify-center gap-2 my-3"
+          aria-hidden="true"
+        >
+          <span className="w-12 h-px bg-[#b66b6b]/50" />
+          <span className="text-xs text-[#b66b6b]">
+            ✦
+          </span>
+          <span className="w-12 h-px bg-[#b66b6b]/50" />
+        </div>
+
+        <p className="text-sm text-[#596995]">
+          {historyPopup.type === "outfit"
+            ? "Documented at "
+            : "Performed as a surprise song at "}
+
+          <strong>
+            {historyPopup.shows.length}
+          </strong>{" "}
+
+          {historyPopup.shows.length === 1
+            ? "show"
+            : "shows"}.
+        </p>
+
+      </header>
+
+      {/* History List */}
+      <div className="space-y-2">
+
+        {historyPopup.shows.map((show) => {
+          const isCurrentShow =
+            show.id === selectedShowId;
+
+          return (
+            <div
+              key={show.id}
+              className={`rounded-xl border p-3 ${
+                isCurrentShow
+                  ? "bg-[#f8f4fa] border-[#b66b6b]/50"
+                  : "bg-white border-[#c5cae9]"
+              }`}
+            >
+
+              <div className="flex items-start justify-between gap-3">
+
+                <div className="min-w-0 flex-1">
+
+                  <p className="text-xs font-medium text-[#8e3e3e] mb-1">
+                    {formatDate(show.date)}
+                  </p>
+
+                  <h3 className="text-sm font-semibold text-[#3d3d6b] leading-relaxed">
+                    {show.showDisplayName}
+                  </h3>
+
+                  {show.venue && (
+                    <p className="text-xs text-[#596995] mt-1">
+                      {show.venue}
+                    </p>
+                  )}
+
+                </div>
+
+                {isCurrentShow && (
+                  <span className="shrink-0 bg-[#f0dce3] text-[#8e3e3e] text-[10px] font-medium rounded-full px-2 py-1">
+                    Current show
+                  </span>
+                )}
+
+              </div>
+
+              {/* Performance Details */}
+              {historyPopup.type === "song" &&
+                show.performances?.map(
+                  (performance, index) => (
+                    <p
+                      key={index}
+                      className="text-xs italic text-[#596995] mt-2"
+                    >
+                      {splitSongs(performance).length > 1
+                        ? `Mashup: ${performance}`
+                        : "Individual song entry"}
+                    </p>
+                  )
+                )}
+
+              {/* Concert Links */}
+              <div className="flex flex-wrap gap-3 mt-3">
+
+                {!isCurrentShow && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      historyDialogRef.current?.close();
+                      selectShow(show.id);
+
+                      window.scrollTo({
+                        top: 0,
+                        behavior: "auto",
+                      });
+                    }}
+                    className="text-xs font-semibold text-[#8e3e3e] hover:underline"
+                  >
+                    Show &amp; Outfits →
+                  </button>
+                )}
+
+                <Link
+                  to={`/post_details?id=${encodeURIComponent(show.id)}`}
+                  onClick={() =>
+                    historyDialogRef.current?.close()
+                  }
+                  className="text-xs font-semibold text-[#6b7db3] hover:underline"
+                >
+                  Event Coverage →
+                </Link>
+
+              </div>
+
+            </div>
+          );
+        })}
+
+        {historyPopup.shows.length === 0 && (
+          <p className="text-sm text-center text-[#596995] italic py-4">
+            No matching shows are currently available
+            in the archive.
+          </p>
+        )}
+
+      </div>
+
+      {/* Popup Footer */}
+      <p className="text-[10px] text-[#6b7db3] text-center mt-5">
+        Based on currently documented Swift Lore records.
+      </p>
+
+    </div>
+  )}
+
+</dialog>
+
+{/* If no show at all */}
+
       {!loading && !selectedShow && !error && (
         <p className="text-sm text-[#6b7db3] italic mt-4">
           {requestedShowId
