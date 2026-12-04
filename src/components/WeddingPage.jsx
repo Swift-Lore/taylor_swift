@@ -564,7 +564,7 @@ export default function WeddingPage() {
                   placeholder="Search guest name..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full sm:w-56 rounded-full py-1.5 px-4 text-sm bg-white text-[#3d3d6b] border border-[#6b7db3] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#fbb1c3]"
+                  className="w-full sm:flex-1 min-w-0 rounded-full py-2 px-4 text-base md:text-sm bg-white text-[#3d3d6b] border border-[#6b7db3] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#fbb1c3]"
                 />
 
                 <div className="relative" ref={dropdownRef}>
