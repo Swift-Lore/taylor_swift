@@ -702,7 +702,29 @@ const twitterUrls = event?.TWITTER
         )}
       </section>
 
-      {/* NOTES + SOURCES */}
+      {isErasTourShow && (
+  <section className="max-w-6xl mx-auto px-4 mb-5">
+
+    <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#6b7db3] mb-1">
+      ✦ From the archive ✦
+    </p>
+
+    <h2
+      className="text-2xl md:text-3xl font-semibold text-[#3d3051]"
+      style={{ fontFamily: '"Newsreader", Georgia, serif' }}
+    >
+      From This Night
+    </h2>
+
+    <p className="text-sm text-[#596995] mt-1">
+      Historical notes, posts, photographs, videos and coverage
+      associated with this concert.
+    </p>
+
+  </section>
+)}
+
+{/* NOTES + SOURCES */}
       {(hasNotes || hasSources) && (
         <section className="max-w-6xl mx-auto px-4 mb-10">
           {hasNotes && (
