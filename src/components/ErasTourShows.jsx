@@ -704,12 +704,23 @@ styles={{
                     <div className="text-sm font-medium text-[#8e3e3e] leading-snug">
                       {outfit.name}
                     </div>
-                    {typeof outfit.timesWorn === "number" &&
-                      outfit.timesWorn > 1 && (
-                        <div className="mt-1 text-xs text-[#6b7db3]">
-                          Worn {outfit.timesWorn} times on tour
-                        </div>
-                      )}
+                    {Array.isArray(outfit.showIds) &&
+  outfit.showIds.length > 0 && (
+    <button
+      type="button"
+      onClick={() => openOutfitHistory(outfit)}
+      className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#6b7db3] hover:text-[#8e3e3e] hover:underline transition-colors text-left"
+    >
+      <span aria-hidden="true">↻</span>
+
+      Worn at {getOutfitShows(outfit).length}{" "}
+      {getOutfitShows(outfit).length === 1
+        ? "show"
+        : "shows"}
+
+      <span aria-hidden="true">›</span>
+    </button>
+)}
                   </div>
                 </article>
               ))}
