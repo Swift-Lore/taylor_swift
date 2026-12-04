@@ -1232,27 +1232,35 @@ const CalendarModal = () => {
 
   return (
        <div className="bg-[#e6edf7] py-8 overflow-x-hidden">
-               {/* SEO helper for crawlers, hidden visually */}
-      <div className="sr-only" aria-hidden="true">
-        <h1>Taylor Swift Full Timeline Archive</h1>
-        <p>
-          Browse the complete Swift-Lore archive of Taylor Swift events with
-          filters for dates, keywords, albums, tours, locations, and deep-cut
-          easter eggs.
-        </p>
-      </div>
+               {/* Archive Introduction */}
+<div className="max-w-6xl mx-auto px-4 mb-4">
+  <div className="text-center">
 
-      {/* ADD INTRODUCTORY TEXT HERE - New Section */}
-      <div className="max-w-6xl mx-auto px-4 mb-6">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-serif text-[#8e3e3e] mb-4">
-            The Taylor Swift Archive
-          </h1>
-          <p className="text-[#6b7db3] text-lg max-w-2xl mx-auto">
-            Explore Taylor Swift’s history through a fan-made, interactive timeline of career milestones, music releases, appearances, Easter eggs and more.
-          </p>
-        </div>
-      </div>
+    <p className="text-[10px] md:text-xs uppercase tracking-[0.25em] font-medium text-[#6b7db3] mb-2">
+      ✦ No era left behind ✦
+    </p>
+
+    <h1 className="font-serif text-[28px] md:text-[42px] font-bold leading-tight text-[#3d3d6b]">
+      The Taylor Swift Archive
+    </h1>
+
+    <div
+      className="flex items-center justify-center gap-3 my-3"
+      aria-hidden="true"
+    >
+      <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+      <span className="text-[#b66b6b] text-sm">✦</span>
+      <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+    </div>
+
+    <p className="text-[#596995] text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+      Explore Taylor Swift’s history through a fan-made,
+      interactive timeline of career milestones, music
+      releases, appearances, Easter eggs and more.
+    </p>
+
+  </div>
+</div>
 
       {/* Filters */}
       <div className="max-w-6xl mx-auto px-4 mb-6">
