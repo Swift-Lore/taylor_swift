@@ -136,6 +136,9 @@ const currentShowIndex = shows.findIndex(
 
 // History popup
 const [historyPopup, setHistoryPopup] = useState(null);
+
+// Eras Tour browsing mode
+const [browseMode, setBrowseMode] = useState("show");
 const historyDialogRef = useRef(null);
 
 useEffect(() => {
