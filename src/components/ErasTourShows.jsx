@@ -417,8 +417,8 @@ const openOutfitHistory = (outfit) => {
 // Use the same linked outfit records as the wardrobe grid (not a second color lookup).
 const getAcousticDress = (show) => {
   const linked = outfits.filter((outfit) => Array.isArray(outfit.showIds) && outfit.showIds.includes(show.id));
-  return linked.find((outfit) => /(?:acoustic|surprise\s*song)\s*dress/i.test(outfit.name || "")) ||
-    linked.find((outfit) => /acoustic|surprise\s*song/i.test(String(outfit.eraSection || "")) && /dress/i.test(outfit.name || ""));
+  return linked.find((outfit) => /acoustic|surprise\s*song/i.test(String(outfit.eraSection || ""))) ||
+    linked.find((outfit) => /(?:acoustic|surprise\s*song)\s*dress/i.test(outfit.name || ""));
 };
 
 const renderAcousticDress = (show) => {
