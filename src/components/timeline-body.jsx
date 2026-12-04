@@ -1440,7 +1440,7 @@ onClick={() => {
 <div className="relative">
   <button
     onClick={() => setShowCalendar(true)}
-    className="flex items-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-4 py-1.5 text-sm hover:bg-[#f8d7da] transition-colors"
+    className="flex items-center justify-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto hover:bg-[#f8d7da] transition-colors"
     type="button"
   >
     <Calendar size={16} />
@@ -1452,7 +1452,7 @@ onClick={() => {
 <div className="relative">
   <button
     onClick={() => setShowDateCalc(true)}
-    className="flex items-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-4 py-1.5 text-sm hover:bg-[#f8d7da] transition-colors"
+    className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-2 md:px-4 py-1.5 text-xs sm:text-sm w-full min-w-0 md:w-auto md:min-w-[150px]"
     type="button"
   >
     <Clock size={16} />
