@@ -509,7 +509,70 @@ const browseSelectStyles = {
 
 </header>
 
-      {/* Show selector */}
+      {/* Eras Tour Browse Modes */}
+{!loading && !error && shows.length > 0 && (
+  <div className="max-w-3xl mx-auto mb-5">
+
+    <div className="grid grid-cols-3 gap-2 md:gap-3">
+
+      {[
+        {
+          id: "show",
+          icon: "▦",
+          title: "By Show",
+          description: "Explore concerts",
+        },
+        {
+          id: "song",
+          icon: "♫",
+          title: "By Song",
+          description: "Performance history",
+        },
+        {
+          id: "outfit",
+          icon: "♢",
+          title: "By Outfit",
+          description: "Wardrobe history",
+        },
+      ].map((mode) => (
+        <button
+          key={mode.id}
+          type="button"
+          onClick={() => setBrowseMode(mode.id)}
+          aria-pressed={browseMode === mode.id}
+          className={`flex flex-col items-center justify-center gap-1 rounded-xl border px-2 py-3 md:p-4 transition-all ${
+            browseMode === mode.id
+              ? "bg-[#f5dce3] border-[#b66b6b] text-[#8e3e3e] shadow-sm"
+              : "bg-white/80 border-[#c5cae9] text-[#3d3d6b] hover:bg-[#eef0fb]"
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`text-xl md:text-2xl ${
+              browseMode === mode.id
+                ? "text-[#8e3e3e]"
+                : "text-[#6b7db3]"
+            }`}
+          >
+            {mode.icon}
+          </span>
+
+          <span className="font-semibold text-sm md:text-base">
+            {mode.title}
+          </span>
+
+          <span className="hidden sm:block text-xs text-[#596995]">
+            {mode.description}
+          </span>
+        </button>
+      ))}
+
+    </div>
+
+  </div>
+)}
+
+{/* Show selector */}
       {!loading && !error && shows.length > 0 && (
         <div className="mb-4">
           <div className="flex flex-col md:flex-row md:items-center gap-3">
