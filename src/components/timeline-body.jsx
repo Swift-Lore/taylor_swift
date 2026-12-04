@@ -1268,7 +1268,7 @@ const CalendarModal = () => {
           {/* Sort By */}
           <div className="relative">
             <button
-              className="flex items-center justify-between bg.white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[120px] bg-white"
+              className="flex items-center justify-between bg.white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto md:min-w-[120px] bg-white"
               onClick={() =>
                 handleSortChange(sortOrder === "asc" ? "desc" : "asc")
               }
