@@ -7,12 +7,30 @@ export default function CookiePolicyPage() {
       <div className="max-w-4xl mx-auto px-4">
         <div className="bg-white/80 rounded-2xl border border-[#c5cae9] p-5 md:p-8 shadow-sm">
           {/* Header */}
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-[#3d3d6b] mb-2">Cookie Policy</h1>
-            <div className="bg-[#eef0fb] text-[#3d3d6b] text-sm font-medium px-4 py-2 rounded-full inline-block">
-              Effective Date: May 24th, 2025
-            </div>
-          </div>
+<header className="text-center mb-6">
+
+  <p className="text-[10px] md:text-xs uppercase tracking-[0.25em] font-medium text-[#6b7db3] mb-2">
+    ✦ Transparency &amp; choice ✦
+  </p>
+
+  <h1 className="font-serif text-[28px] md:text-[42px] font-bold leading-tight text-[#3d3d6b]">
+    Cookie Policy
+  </h1>
+
+  <div
+    className="flex items-center justify-center gap-3 my-3"
+    aria-hidden="true"
+  >
+    <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+    <span className="text-[#b66b6b] text-sm">✦</span>
+    <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+  </div>
+
+  <p className="text-xs text-[#596995]">
+    Effective date: May 24, 2025
+  </p>
+
+</header>
 
           {/* Introduction */}
           <div className="mb-8">
@@ -159,9 +177,6 @@ export default function CookiePolicyPage() {
           </div>
         </div>
       </div>
-
-      {/* Bottom spacing */}
-      <div className="py-8"></div>
     </div>
   );
 }
