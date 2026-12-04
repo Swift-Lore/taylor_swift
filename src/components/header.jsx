@@ -184,11 +184,12 @@ const closeButtonRef = useRef(null);
             </Link>
 
             <button
-              type="button"
-              onClick={closeMenu}
-              aria-label="Close navigation menu"
-              className="w-10 h-10 rounded-full flex items-center justify-center text-[#3d3d6b] hover:bg-[#e6eaf7]"
-            >
+  ref={closeButtonRef}
+  type="button"
+  onClick={closeMenu}
+  aria-label="Close navigation menu"
+  className="w-10 h-10 rounded-full flex items-center justify-center text-[#3d3d6b] hover:bg-[#e6eaf7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9fa8f5]"
+>
               <X size={22} />
             </button>
 
