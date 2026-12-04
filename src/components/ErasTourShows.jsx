@@ -722,7 +722,7 @@ styles={{
 )}
 
 {/* Previous / Next Show Navigation */}
-{!loading && selectedShow && (
+{browseMode === "show" && !loading && selectedShow && (
   <div className="flex items-center justify-between gap-2 mb-4">
 
     <button
