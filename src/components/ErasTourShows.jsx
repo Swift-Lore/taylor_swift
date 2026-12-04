@@ -539,10 +539,33 @@ styles={{
         selectedShow &&
         !loadingOutfits &&
         outfitsForSelectedShow.length > 0 && (
-          <section className="mt-8">
-            <h3 className="text-sm font-semibold tracking-wide uppercase text-[#8e3e3e] mb-3">
-              Outfits worn at this show
-            </h3>
+          <section className="mt-7" id="show-outfits">
+
+  <header className="text-center mb-5">
+
+    <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#6b7db3] mb-1">
+      ✦ The Eras Tour Wardrobe ✦
+    </p>
+
+    <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#3d3d6b]">
+      The Outfits
+    </h2>
+
+    <div
+      className="flex items-center justify-center gap-2 my-2"
+      aria-hidden="true"
+    >
+      <span className="w-12 h-px bg-[#b66b6b]/50" />
+      <span className="text-[#b66b6b] text-xs">✦</span>
+      <span className="w-12 h-px bg-[#b66b6b]/50" />
+    </div>
+
+    <p className="text-xs md:text-sm text-[#596995]">
+      {outfitsForSelectedShow.length} documented{" "}
+      {outfitsForSelectedShow.length === 1 ? "outfit" : "outfits"} from this show.
+    </p>
+
+  </header>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {outfitsForSelectedShow.map((outfit) => (
