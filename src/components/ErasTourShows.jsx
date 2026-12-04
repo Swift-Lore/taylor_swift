@@ -436,10 +436,10 @@ const getAcousticDress = (show) => {
 const renderAcousticDress = (show) => {
   const outfit = getAcousticDress(show);
   if (!outfit) return null;
-  return <div className="mt-3 rounded-xl border border-[#e3d5dd] bg-[#faf7fb] p-3 text-center">
-    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6b7db3]">Acoustic dress</p>
-    <button type="button" onClick={() => openOutfitHistory(outfit)} className="mt-1 font-serif text-sm font-semibold text-[#8e3e3e] hover:underline">{outfit.name}</button>
-  </div>;
+  return <p className="mb-3 flex flex-wrap items-baseline justify-center gap-x-1.5 text-sm text-[#596995]">
+    <span>Acoustic dress:</span>
+    <button type="button" onClick={() => openOutfitHistory(outfit)} className="font-semibold text-[#8e3e3e] underline underline-offset-2 hover:text-[#6b7db3]">{outfit.name}</button>
+  </p>;
 };
 
 // Find every documented performance of a song
@@ -903,6 +903,8 @@ styles={{
       Surprise Songs
     </h3>
 
+    {renderAcousticDress(selectedShow)}
+
     <div
       className={`grid gap-3 ${
         selectedShow.surprise1 && selectedShow.surprise2
@@ -916,8 +918,6 @@ styles={{
       ))}
 
     </div>
-
-    {renderAcousticDress(selectedShow)}
 
   </section>
 )}
@@ -1175,12 +1175,12 @@ styles={{
               {/* Performance Details */}
               {historyPopup.type === "song" && (
                 <div className="mt-3">
+                  {renderAcousticDress(show)}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {show.performances?.map((performance) => (
                       <PerformanceDetails key={performance.slot} performance={performance} target={historyPopup.songKey} />
                     ))}
                   </div>
-                  {renderAcousticDress(show)}
                 </div>
               )}
 
