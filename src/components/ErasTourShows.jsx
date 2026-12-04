@@ -426,7 +426,7 @@ const renderAcousticDress = (show) => {
   if (!outfit) return null;
   return <div className="mt-3 rounded-xl border border-[#e3d5dd] bg-[#faf7fb] p-3 text-center">
     <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6b7db3]">Acoustic dress</p>
-    <button type="button" onClick={() => openOutfitHistory(outfit)} className="mt-1 font-serif text-sm font-semibold text-[#8e3e3e] hover:underline"{outfit.name} ›</button>
+    <button type="button" onClick={() => openOutfitHistory(outfit)} className="mt-1 font-serif text-sm font-semibold text-[#8e3e3e] hover:underline">{outfit.name} ›</button>
   </div>;
 };
 
