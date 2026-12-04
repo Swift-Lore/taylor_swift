@@ -558,7 +558,7 @@ export default function WeddingPage() {
                 hiding ever happens. */}
             <div className={activeTab === "guests" ? "" : "hidden"}>
               {/* Search + guest type dropdown filter */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
                 <input
                   type="text"
                   placeholder="Search guest name..."
