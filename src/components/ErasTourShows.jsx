@@ -259,17 +259,22 @@ const currentShowIndex = shows.findIndex(
     label: show.showDisplayName,
   }));
 
-  // Dropdown handler
-  const handleSelectChange = (selectedOption) => {
-    if (selectedOption) {
-      setSelectedShowId(selectedOption.value);
-      const found = shows.find((show) => show.id === selectedOption.value);
-      setSelectedShow(found || null);
-    } else {
-      setSelectedShowId("");
-      setSelectedShow(null);
-    }
-  };
+  // Update the URL when a different concert is selected
+const selectShow = (id) => {
+  const nextParams = new URLSearchParams(searchParams);
+
+  if (id) {
+    nextParams.set("id", id);
+  } else {
+    nextParams.delete("id");
+  }
+
+  setSearchParams(nextParams);
+};
+
+const handleSelectChange = (selectedOption) => {
+  selectShow(selectedOption?.value || "");
+};
 
   // Outfits linked to the selected show
   const outfitsForSelectedShow = selectedShow
