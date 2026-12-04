@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import Select from "react-select";
 import { Link, useSearchParams } from "react-router-dom";
 import AdSlot from "./adslot";
@@ -26,9 +26,106 @@ function normalizeShow(raw) {
     venue: fields.VENUE || "",
     surprise1: fields["Surprise Song 1"] || "",
     surprise2: fields["Surprise Song 2"] || "",
+    track1: fields["SONG 1 TRACK #"] ?? "",
+    track2: fields["SONG 2 TRACK #"] ?? "",
     notes: fields.NOTES || "",
     youtube: fields.YOUTUBE || "",
   };
+}
+
+// Song identity is independent of the guest, spelling, and punctuation on a show record.
+const songKey = (value) => String(value || "").normalize("NFKD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const splitSongs = (value) => (Array.isArray(value) ? value : [value])
+  .flatMap((item) => String(item ?? "").split(/\s+[x×]\s+|\s*\|\|\s*|\s+\/\s+|\s+\+\s+/i))
+  .map((item) => item.trim()).filter(Boolean);
+
+const ALBUMS = [
+  ["Taylor Swift", "#367558", "A Place In This World|A Perfectly Good Heart|Cold As You|I'm Only Me When I'm With You|Invisible|Mary's Song (Oh My My My)|Our Song|Picture To Burn|Should've Said No|Stay Beautiful|Teardrops On My Guitar|The Outside|Tied Together With A Smile|Tim McGraw"],
+  ["Fearless", "#946a23", "Breathe|Change|Come In With The Rain|Don't You|Fifteen|Forever & Always|Hey Stephen|Jump Then Fall|Mr. Perfectly Fine|Superstar|Tell Me Why|The Best Day|The Other Side Of The Door|The Way I Loved You|Today Was A Fairytale|Untouchable|We Were Happy|White Horse|You All Over Me|You're Not Sorry"],
+  ["Speak Now", "#814e96", "Back To December|Better Than Revenge|Castles Crumbling|Dear John|Electric Touch|Foolish One|Haunted|I Can See You|Innocent|Last Kiss|Long Live|Mean|Mine|Never Grow Up|Ours|Sparks Fly|Speak Now|Superman|The Story Of Us|Timeless|When Emma Falls In Love"],
+  ["Red", "#a34452", "Babe|Begin Again|Better Man|Come Back... Be Here|Everything Has Changed|Holy Ground|I Almost Do|I Bet You Think About Me|Message In A Bottle|Nothing New|Red|Run|Sad Beautiful Tragic|Starlight|State Of Grace|Stay Stay Stay|The Last Time|The Lucky One|The Moment I Knew|The Very First Night|Treacherous|Eyes Open|Safe & Sound"],
+  ["1989", "#397394", "\"Slut!\"|All You Had To Do Was Stay|Clean|How You Get The Girl|I Know Places|I Wish You Would|Is It Over Now?|New Romantics|Now That We Don't Talk|Out Of The Woods|Say Don't Go|Suburban Legends|This Love|Welcome To New York|Wonderland|You Are In Love|Sweeter Than Fiction"],
+  ["reputation", "#45424a", "Call It What You Want|Dancing With Our Hands Tied|Dress|End Game|Getaway Car|Gorgeous|I Did Something Bad|King Of My Heart|New Year's Day|So It Goes...|This Is Why We Can't Have Nice Things"],
+  ["Lover", "#a64e7b", "Afterglow|All Of The Girls You Loved Before|Cornelia Street|Daylight|Death By A Thousand Cuts|False God|I Forgot That You Existed|I Think He Knows|It's Nice To Have A Friend|London Boy|ME!|Paper Rings|The Archer"],
+  ["folklore", "#666970", "august|epiphany|exile|hoax|invisible string|mad woman|mirrorball|peace|seven|the 1|the lakes|the last great american dynasty|this is me trying"],
+  ["evermore", "#876344", "'tis the damn season|closure|coney island|cowboy like me|dorothea|evermore|gold rush|happiness|it's time to go|ivy|long story short|no body, no crime|right where you left me"],
+  ["Midnights", "#465780", "Bigger Than The Whole Sky|Dear Reader|Glitch|High Infidelity|Hits Different|Labyrinth|Maroon|Paris|Question...?|Snow On The Beach|Sweet Nothing|The Great War|Would've, Could've, Should've|You're Losing Me|You're On Your Own, Kid"],
+  ["TTPD", "#63564e", "Cassandra|Chloe or Sam or Sophia or Marcus|Clara Bow|Fresh Out The Slammer|Guilty As Sin?|How Did It End?|I Can Fix Him (No Really I Can)|I Hate It Here|I Look In People's Windows|imgonnagetyouback|loml|My Boy Only Breaks His Favorite Toys|Peter|Robin|So High School|So Long, London|thanK you aIMee|The Albatross|The Alchemy|The Black Dog|The Bolter|The Manuscript|The Prophecy|The Tortured Poets Department"],
+];
+
+const SONG_CATALOG = new Map(ALBUMS.flatMap(([album, color, titles]) =>
+  titles.split("|").map((title) => [songKey(title), { album, color }])));
+const OTHER_SONGS = new Map([
+  ["Thinking Out Loud", { artist: "Ed Sheeran", album: "×", guestSong: true }],
+  ["Espresso", { artist: "Sabrina Carpenter", album: "Short n' Sweet", guestSong: true }],
+  ["Please Please Please", { artist: "Sabrina Carpenter", album: "Short n' Sweet", guestSong: true }],
+  ["us.", { artist: "Gracie Abrams ft. Taylor Swift", album: "The Secret of Us", collaboration: true }],
+  ["I Love You, I'm Sorry", { artist: "Gracie Abrams", album: "The Secret of Us", guestSong: true }],
+  ["I Miss You, I'm Sorry", { artist: "Gracie Abrams", album: "minor", guestSong: true }],
+  ["I Don't Wanna Live Forever", { album: "Fifty Shades Darker" }],
+  ["Carolina", { album: "Where the Crawdads Sing" }],
+  ["Crazier", { album: "Hannah Montana: The Movie" }],
+  ["If This Was A Movie", { album: "Speak Now / Fearless (Taylor's Version)" }],
+  ["This Is What You Came For", { artist: "Calvin Harris ft. Rihanna", cover: true, album: "Single" }],
+].map(([title, details]) => [songKey(title), details]));
+
+function parseSong(raw, track) {
+  const match = raw.match(/\s*\(?\bfeat\.\s*(.+?)\)?\s*$/i);
+  let title = (match ? raw.slice(0, match.index) : raw).trim();
+  if (songKey(title) === "invisilbe") title = "Invisible";
+  const key = songKey(title);
+  return { title, key, guest: match?.[1]?.trim() || "", track: /^\d+$/.test(String(track ?? "").trim()) ? String(track).trim() : "", ...SONG_CATALOG.get(key), ...OTHER_SONGS.get(key) };
+}
+
+const INSTRUMENT_OVERRIDES = {
+  recQ0OO1XZfcOcWD9: ["Piano", "Guitar"],
+  recfkRKIJSle1tzYv: ["Piano", "Guitar"],
+  recv5Mt6vYP0hOP6f: ["Guitar", "Guitar"],
+};
+
+function getPerformances(show) {
+  const notes = String(show.notes || "");
+  const headers = [...notes.matchAll(/^\s*(Guitar|Piano)\s*:\s*(.*)$/gim)];
+  const instruments = INSTRUMENT_OVERRIDES[show.id] || (headers.length === 2
+    ? headers.map((m) => m[1].toLowerCase() === "piano" ? "Piano" : "Guitar") : ["Guitar", "Piano"]);
+  return [show.surprise1, show.surprise2].map((value, slot) => {
+    const raw = splitSongs(value);
+    const noteTracks = headers[slot]?.[2]?.match(/\s+-\s+Tracks?\s+(.+)$/i)?.[1];
+    const tracks = splitSongs((slot === 0 ? show.track1 : show.track2) || noteTracks);
+    // Cincinnati N2 had a guest song followed by ivy, not a conventional mashup.
+    const sequential = slot === 0 && /I Miss You I[’']m Sorry with Gracie and then ivy/i.test(String(value));
+    const songs = sequential ? [parseSong("I Miss You, I'm Sorry (feat. Gracie Abrams)", ""), parseSong("ivy (feat. Aaron Dessner)", tracks[0])]
+      : raw.map((title, index) => parseSong(title, tracks[index]));
+    return { slot, instrument: instruments[slot], songs, sequential, guests: [...new Set(songs.map((song) => song.guest).filter(Boolean))] };
+  }).filter((performance) => performance.songs.length);
+}
+
+function PerformanceDetails({ performance, target, onSong, getCount }) {
+  const { instrument, songs, guests, sequential } = performance;
+  return <div className="min-w-0 rounded-xl bg-[#f8f4fa] border border-[#e3d5dd] p-3 md:p-4 text-center">
+    <p className="text-xs uppercase tracking-wider font-semibold text-[#6b7db3] mb-2">
+      {instrument === "Piano" ? "🎹" : "🎸"} {instrument}{songs.length > 1 ? (sequential ? " · Two songs" : " · Mashup") : ""}
+    </p>
+    {guests.length > 0 && <p className="text-xs text-[#8e3e3e] mb-3">✦ Special guest{guests.length > 1 ? "s" : ""}: {guests.join(", ")}</p>}
+    <div className="space-y-2">
+      {songs.map((song, index) => {
+        const count = getCount?.(song.title);
+        const inner = <><span className={`font-serif text-base font-semibold break-words ${onSong ? "group-hover:underline" : ""}`} style={{ color: song.color || "#3d3d6b" }}>{song.title}</span>
+          <span className="flex flex-wrap justify-center items-center gap-1.5 text-[11px]">
+            {song.artist && <span className="text-[#596995]">{song.artist}</span>}
+            {song.album && <span className="rounded-full px-2 py-0.5 border" style={{ color: song.color || "#596995", borderColor: song.color || "#aab2c8" }}>{song.album}</span>}
+            {song.track && <span className="rounded-full bg-[#eef0fb] px-2 py-0.5 text-[#3d3d6b]">Track {song.track}</span>}
+          </span>
+          {(song.guestSong || song.collaboration || song.cover) && <span className="text-[10px] text-[#596995]">{song.collaboration ? "Collaboration" : song.cover ? "Cover" : "Guest artist song"}</span>}
+          {sequential && song.guest && <span className="text-[10px] text-[#8e3e3e]">With {song.guest}</span>}
+          {getCount && <span className="text-[10px] text-[#6b7db3]">↻ Performed at {count} {count === 1 ? "show" : "shows"} ›</span>}</>;
+        const style = `w-full min-w-0 flex flex-col items-center gap-1 rounded-lg p-2 ${target === song.key ? "bg-[#f0e1ea] ring-1 ring-[#b66b6b]/40" : "bg-white/70"}`;
+        return onSong ? <button type="button" key={`${song.key}-${index}`} onClick={() => onSong(song.title)} className={`${style} group hover:bg-white`}>{inner}</button> : <div key={`${song.key}-${index}`} className={`${style} cursor-auto`}>{inner}</div>;
+      })}
+    </div>
+  </div>;
 }
 
 function normalizeOutfit(raw) {
@@ -115,6 +212,7 @@ function GettyEmbed({ html }) {
 
 export default function ErasTourShows() {
   const [shows, setShows] = useState([]);
+  const showsWithPerformances = useMemo(() => shows.map((show) => ({ ...show, performances: getPerformances(show) })), [shows]);
 const [searchParams, setSearchParams] = useSearchParams();
 
 const requestedShowId = searchParams.get("id");
@@ -297,27 +395,6 @@ const handleSelectChange = (selectedOption) => {
   selectShow(selectedOption?.value || "");
 };
 
-  // Normalize song titles
-const normalizeSong = (name) =>
-  String(name || "")
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/\s+/g, " ")
-    .trim();
-
-// Separate songs within mashups
-const splitSongs = (value) =>
-  (Array.isArray(value) ? value : [value])
-    .flatMap((item) =>
-      String(item || "").split(
-        /\s*\+\s*|\s+\/\s+|\s+[x×]\s+|\s*\|\|\s*/i
-      )
-    )
-    .map((song) => song.trim())
-    .filter(Boolean);
-
 // Find shows where a specific outfit was worn
 const getOutfitShows = (outfit) => {
   const linkedIds = new Set(
@@ -337,34 +414,37 @@ const openOutfitHistory = (outfit) => {
   });
 };
 
+// Use the same linked outfit records as the wardrobe grid (not a second color lookup).
+const getAcousticDress = (show) => {
+  const linked = outfits.filter((outfit) => Array.isArray(outfit.showIds) && outfit.showIds.includes(show.id));
+  return linked.find((outfit) => /acoustic|surprise\s*song/i.test(String(outfit.eraSection || ""))) ||
+    linked.find((outfit) => /(?:acoustic|surprise\s*song)\s*dress/i.test(outfit.name || ""));
+};
+
+const renderAcousticDress = (show) => {
+  const outfit = getAcousticDress(show);
+  if (!outfit) return null;
+  return <div className="mt-3 rounded-xl border border-[#e3d5dd] bg-[#faf7fb] p-3 text-center">
+    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6b7db3]">Acoustic dress</p>
+    <button type="button" onClick={() => openOutfitHistory(outfit)} className="mt-1 font-serif text-sm font-semibold text-[#8e3e3e] hover:underline">{outfit.name}</button>
+  </div>;
+};
+
 // Find every documented performance of a song
 const getSongShows = (songName) => {
-  const target = normalizeSong(songName);
+  const target = parseSong(songName).key;
 
-  return shows
-    .map((show) => {
-      const performances = [
-        show.surprise1,
-        show.surprise2,
-      ].filter((performance) =>
-        splitSongs(performance).some(
-          (song) => normalizeSong(song) === target
-        )
-      );
-
-      return {
-        ...show,
-        performances,
-      };
-    })
-    .filter((show) => show.performances.length > 0);
+  return showsWithPerformances.filter((show) => show.performances.some((performance) => performance.songs.some((song) => song.key === target)));
 };
 
 // Open surprise song history
 const openSongHistory = (songName) => {
+  const song = parseSong(songName);
   setHistoryPopup({
     type: "song",
-    title: songName,
+    title: song.title,
+    songKey: song.key,
+    subtitle: [song.artist, song.album].filter(Boolean).join(" · "),
     shows: getSongShows(songName),
   });
 };
@@ -372,13 +452,11 @@ const openSongHistory = (songName) => {
 // Build a list of unique surprise songs
 const uniqueSongs = new Map();
 
-shows.forEach((show) => {
-  [show.surprise1, show.surprise2].forEach((performance) => {
-    splitSongs(performance).forEach((songName) => {
-      const key = normalizeSong(songName);
-
-      if (key && !uniqueSongs.has(key)) {
-        uniqueSongs.set(key, songName);
+showsWithPerformances.forEach((show) => {
+  show.performances.forEach((performance) => {
+    performance.songs.forEach((song) => {
+      if (song.key && !uniqueSongs.has(song.key)) {
+        uniqueSongs.set(song.key, song.title);
       }
     });
   });
@@ -663,6 +741,7 @@ styles={{
           placeholder="Search for a surprise song..."
           noOptionsMessage={() => "No matching songs"}
           isSearchable
+          filterOption={(option, input) => songKey(option.label).includes(songKey(input))}
           styles={browseSelectStyles}
         />
       </div>
@@ -815,58 +894,18 @@ styles={{
     <div
       className={`grid gap-3 ${
         selectedShow.surprise1 && selectedShow.surprise2
-          ? "grid-cols-2"
+          ? "grid-cols-1 sm:grid-cols-2"
           : "grid-cols-1"
       }`}
     >
 
-      {[
-        { label: "Song 1", value: selectedShow.surprise1 },
-        { label: "Song 2", value: selectedShow.surprise2 },
-      ]
-        .filter((song) => song.value)
-        .map((song) => (
-          <div
-            key={song.label}
-            className="bg-[#f8f4fa] border border-[#e3d5dd] rounded-xl p-3 md:p-4 text-center"
-          >
-            <div className="text-xl text-[#b66b6b] mb-1" aria-hidden="true">
-              ♫
-            </div>
-
-            <p className="text-[10px] uppercase tracking-wider text-[#6b7db3] mb-1">
-              {song.label}
-            </p>
-
-            <div className="flex flex-col items-center gap-2">
-
-  {splitSongs(song.value).map((songName, index) => {
-    const performanceCount = getSongShows(songName).length;
-
-    return (
-      <button
-        key={`${songName}-${index}`}
-        type="button"
-        onClick={() => openSongHistory(songName)}
-        className="group flex flex-col items-center gap-1 text-center"
-      >
-        <span className="font-serif text-base md:text-xl font-semibold text-[#3d3d6b] group-hover:text-[#8e3e3e] group-hover:underline transition-colors break-words">
-          {songName}
-        </span>
-
-        <span className="text-[10px] md:text-xs text-[#6b7db3] group-hover:text-[#8e3e3e]">
-          ↻ Performed at {performanceCount}{" "}
-          {performanceCount === 1 ? "show" : "shows"} ›
-        </span>
-      </button>
-    );
-  })}
-
-</div>
-          </div>
-        ))}
+      {getPerformances(selectedShow).map((performance) => (
+        <PerformanceDetails key={performance.slot} performance={performance} onSong={openSongHistory} getCount={(title) => getSongShows(title).length} />
+      ))}
 
     </div>
+
+    {renderAcousticDress(selectedShow)}
 
   </section>
 )}
@@ -1122,19 +1161,16 @@ styles={{
               </div>
 
               {/* Performance Details */}
-              {historyPopup.type === "song" &&
-                show.performances?.map(
-                  (performance, index) => (
-                    <p
-                      key={index}
-                      className="text-xs italic text-[#596995] mt-2"
-                    >
-                      {splitSongs(performance).length > 1
-                        ? `Mashup: ${performance}`
-                        : "Individual song entry"}
-                    </p>
-                  )
-                )}
+              {historyPopup.type === "song" && (
+                <div className="mt-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {show.performances?.map((performance) => (
+                      <PerformanceDetails key={performance.slot} performance={performance} target={historyPopup.songKey} />
+                    ))}
+                  </div>
+                  {renderAcousticDress(show)}
+                </div>
+              )}
 
               {/* Concert Links */}
               <div className="flex flex-wrap gap-3 mt-3">
