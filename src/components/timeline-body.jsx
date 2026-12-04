@@ -1449,7 +1449,7 @@ onClick={() => {
 </div>
 
           {/* Search */}
-          <div className="relative col-span-2 md:flex-grow min-w-0 md:min-w-[200px]">
+          <div className="relative col-span-2 order-first md:order-none md:flex-grow min-w-0 md:min-w-[200px]">
   <form onSubmit={handleSearch} className="relative md:ml-2">
               <input
                 type="text"
