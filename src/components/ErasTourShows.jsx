@@ -114,8 +114,19 @@ function GettyEmbed({ html }) {
 
 export default function ErasTourShows() {
   const [shows, setShows] = useState([]);
-  const [selectedShowId, setSelectedShowId] = useState("");
-  const [selectedShow, setSelectedShow] = useState(null);
+const [searchParams, setSearchParams] = useSearchParams();
+
+const requestedShowId = searchParams.get("id");
+
+const selectedShow = requestedShowId
+  ? shows.find((show) => show.id === requestedShowId) || null
+  : shows[0] || null;
+
+const selectedShowId = selectedShow?.id || "";
+
+const currentShowIndex = shows.findIndex(
+  (show) => show.id === selectedShowId
+);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
