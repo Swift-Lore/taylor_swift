@@ -287,16 +287,31 @@ export default function ErasTourShows() {
       )}
 
       {/* Page Title */}
-      <header className="mb-8 text-center">
-        <h1 className="text-2xl md:text-3xl font-serif text-[#8e3e3e] mb-3">
-          The Eras Tour — Show Explorer
-        </h1>
-        <p className="text-sm md:text-base text-[#6b7db3] max-w-2xl mx-auto">
-          Choose a specific Eras Tour date to see its core details: venue, date,
-          surprise songs, and notes. Outfit visuals and deeper linking can come
-          next.
-        </p>
-      </header>
+<header className="mb-6 text-center">
+
+  <p className="text-[10px] md:text-xs uppercase tracking-[0.25em] font-medium text-[#6b7db3] mb-2">
+    ✦ A journey through the eras ✦
+  </p>
+
+  <h1 className="font-serif text-[28px] md:text-[42px] font-bold leading-tight text-[#3d3d6b]">
+    The Eras Tour
+  </h1>
+
+  <div
+    className="flex items-center justify-center gap-3 my-3"
+    aria-hidden="true"
+  >
+    <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+    <span className="text-[#b66b6b] text-sm">✦</span>
+    <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+  </div>
+
+  <p className="text-[#596995] text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+    Relive the Eras Tour, one show at a time. Explore concert dates,
+    venues, surprise songs, outfits and memorable moments from each night.
+  </p>
+
+</header>
 
       {/* Show selector */}
       {!loading && !error && shows.length > 0 && (
