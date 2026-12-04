@@ -163,6 +163,15 @@ function formatDate(dateStr) {
 });
 }
 
+// Keep the date in the metadata row, not in the concert headline as well.
+function formatConcertHeadline(show) {
+  const title = String(show.showDisplayName || show.event || "").trim();
+  const date = formatDate(show.date);
+  if (!date || !title.toLowerCase().endsWith(date.toLowerCase())) return title;
+  const prefix = title.slice(0, -date.length);
+  return /\s[—–-]\s*$/.test(prefix) ? prefix.replace(/\s+[—–-]\s*$/, "").trim() : title;
+}
+
 // Getty embed helper – parses the embed HTML and runs the scripts
 function GettyEmbed({ html }) {
   const containerRef = useRef(null);
@@ -844,10 +853,10 @@ styles={{
     className="text-2xl md:text-3xl font-semibold text-[#3d3051] mb-2 leading-snug"
     style={{ fontFamily: '"Newsreader", Georgia, serif' }}
   >
-    {selectedShow.showDisplayName}
+    {formatConcertHeadline(selectedShow)}
   </h2>
 
-  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-[#596995]">
+  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base md:text-lg font-semibold text-[#596995]">
 
     {selectedShow.date && (
       <span>{formatDate(selectedShow.date)}</span>
