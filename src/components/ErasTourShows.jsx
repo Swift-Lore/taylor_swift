@@ -112,7 +112,7 @@ function PerformanceDetails({ performance, target, onSong, getCount }) {
     <div className="space-y-2">
       {songs.map((song, index) => {
         const count = getCount?.(song.title);
-        const inner = <><span className="font-serif text-base font-semibold break-words" style={{ color: song.color || "#3d3d6b" }}>{song.title}</span>
+        const inner = <><span className={`font-serif text-base font-semibold break-words ${onSong ? "group-hover:underline" : ""}`} style={{ color: song.color || "#3d3d6b" }}>{song.title}</span>
           <span className="flex flex-wrap justify-center items-center gap-1.5 text-[11px]">
             {song.artist && <span className="text-[#596995]">{song.artist}</span>}
             {song.album && <span className="rounded-full px-2 py-0.5 border" style={{ color: song.color || "#596995", borderColor: song.color || "#aab2c8" }}>{song.album}</span>}
@@ -122,7 +122,7 @@ function PerformanceDetails({ performance, target, onSong, getCount }) {
           {sequential && song.guest && <span className="text-[10px] text-[#8e3e3e]">With {song.guest}</span>}
           {getCount && <span className="text-[10px] text-[#6b7db3]">↻ Performed at {count} {count === 1 ? "show" : "shows"} ›</span>}</>;
         const style = `w-full min-w-0 flex flex-col items-center gap-1 rounded-lg p-2 ${target === song.key ? "bg-[#f0e1ea] ring-1 ring-[#b66b6b]/40" : "bg-white/70"}`;
-        return onSong ? <button type="button" key={`${song.key}-${index}`} onClick={() => onSong(song.title)} className={`${style} hover:bg-white hover:underline`}>{inner}</button> : <div key={`${song.key}-${index}`} className={style}>{inner}</div>;
+        return onSong ? <button type="button" key={`${song.key}-${index}`} onClick={() => onSong(song.title)} className={`${style} group hover:bg-white`}>{inner}</button> : <div key={`${song.key}-${index}`} className={`${style} cursor-auto`}>{inner}</div>;
       })}
     </div>
   </div>;
@@ -1165,7 +1165,7 @@ styles={{
                 <div className="mt-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {show.performances?.map((performance) => (
-                      <PerformanceDetails key={performance.slot} performance={performance} target={historyPopup.songKey} onSong={openSongHistory} />
+                      <PerformanceDetails key={performance.slot} performance={performance} target={historyPopup.songKey} />
                     ))}
                   </div>
                   {renderAcousticDress(show)}
