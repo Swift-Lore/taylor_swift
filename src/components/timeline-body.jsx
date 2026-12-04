@@ -1283,9 +1283,9 @@ const CalendarModal = () => {
           {/* Filter Keywords dropdown */}
           <div className="relative">
             <button
-              className="flex items-center justify-between bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[150px]"
-              onClick={() => {
-                const next = !showKeywordDropdown
+              className="flex items-center justify-between bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto md:min-w-[150px]"
+onClick={() => {
+  const next = !showKeywordDropdown
                 setShowKeywordDropdown(next)
               }}
             >
