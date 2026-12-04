@@ -540,26 +540,6 @@ export default function WeddingPage() {
           <div className="flex justify-center gap-1.5 mb-6">
             <button
               onClick={() => setViewMode("card")}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                viewMode === "card"
-                  ? "bg-[#3d3d6b] text-white"
-                  : "bg-white text-[#6b7db3] border border-[#c5cae9]"
-              }`}
-            >
-              Card View
-            </button>
-            <button
-              onClick={() => setViewMode("compact")}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                viewMode === "compact"
-                  ? "bg-[#3d3d6b] text-white"
-                  : "bg-white text-[#6b7db3] border border-[#c5cae9]"
-              }`}
-            >
-              Compact View
-            </button>
-          </div>
-        )}
 
         {loading ? (
           <div className="flex flex-col gap-3">
