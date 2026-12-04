@@ -1472,7 +1472,19 @@ onClick={() => {
             </form>
           </div>
 
-          {/* View mode toggle */}
+          {/* Date Calculator Button */}
+<div className="relative">
+  <button
+    onClick={() => setShowDateCalc(true)}
+    className="inline-flex flex-nowrap items-center justify-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-3 py-1.5 text-xs sm:text-sm w-full md:w-auto whitespace-nowrap hover:bg-[#f8d7da] transition-colors"
+    type="button"
+  >
+    <Clock size={14} className="shrink-0" />
+    <span>Date Calc</span>
+  </button>
+</div>
+
+{/* View mode toggle */}
           <div className="flex items-center justify-center gap-1 md:ml-auto">
             <button
               type="button"
