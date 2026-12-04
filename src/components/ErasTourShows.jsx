@@ -61,7 +61,7 @@ const OTHER_SONGS = new Map([
   ["Thinking Out Loud", { artist: "Ed Sheeran", album: "×", guestSong: true }],
   ["Espresso", { artist: "Sabrina Carpenter", album: "Short n' Sweet", guestSong: true }],
   ["Please Please Please", { artist: "Sabrina Carpenter", album: "Short n' Sweet", guestSong: true }],
-  ["us.", { artist: "Gracie Abrams ft. Taylor Swift", album: "The Secret of Us", collaboration: true }],
+  ["us.", { artist: "Gracie Abrams", album: "The Secret of Us", collaboration: true }],
   ["I Love You, I'm Sorry", { artist: "Gracie Abrams", album: "The Secret of Us", guestSong: true }],
   ["I Miss You, I'm Sorry", { artist: "Gracie Abrams", album: "minor", guestSong: true }],
   ["I Don't Wanna Live Forever", { album: "Fifty Shades Darker" }],
@@ -112,13 +112,16 @@ function PerformanceDetails({ performance, target, onSong, getCount }) {
     <div className="space-y-2">
       {songs.map((song, index) => {
         const count = getCount?.(song.title);
+        const guestIsAlreadyNamed = guests.some((guest) => songKey(guest) === songKey(song.artist));
         const inner = <><span className={`font-serif text-base font-semibold break-words ${onSong ? "group-hover:underline" : ""}`} style={{ color: song.color || "#3d3d6b" }}>{song.title}</span>
           <span className="flex flex-wrap justify-center items-center gap-1.5 text-[11px]">
-            {song.artist && <span className="text-[#596995]">{song.artist}</span>}
-            {song.album && <span className="rounded-full px-2 py-0.5 border" style={{ color: song.color || "#596995", borderColor: song.color || "#aab2c8" }}>{song.album}</span>}
+            {song.artist && !guestIsAlreadyNamed && <span className="text-[#596995]">{song.artist}</span>}
+            {song.album && (song.color
+              ? <span className="rounded-full px-2 py-0.5 border" style={{ color: song.color, borderColor: song.color }}>{song.album}</span>
+              : <span className="text-[#596995] italic">{song.album}</span>)}
             {song.track && <span className="rounded-full bg-[#eef0fb] px-2 py-0.5 text-[#3d3d6b]">Track {song.track}</span>}
           </span>
-          {(song.guestSong || song.collaboration || song.cover) && <span className="text-[10px] text-[#596995]">{song.collaboration ? "Collaboration" : song.cover ? "Cover" : "Guest artist song"}</span>}
+          {song.cover && <span className="text-[10px] text-[#596995]">Cover</span>}
           {sequential && song.guest && <span className="text-[10px] text-[#8e3e3e]">With {song.guest}</span>}
           {getCount && <span className="text-[10px] text-[#6b7db3]">↻ Performed at {count} {count === 1 ? "show" : "shows"} ›</span>}</>;
         const style = `w-full min-w-0 flex flex-col items-center gap-1 rounded-lg p-2 ${target === song.key ? "bg-[#f0e1ea] ring-1 ring-[#b66b6b]/40" : "bg-white/70"}`;
@@ -158,6 +161,15 @@ function formatDate(dateStr) {
   year: "numeric",
   timeZone: "UTC",
 });
+}
+
+// Keep the date in the metadata row, not in the concert headline as well.
+function formatConcertHeadline(show) {
+  const title = String(show.showDisplayName || show.event || "").trim();
+  const date = formatDate(show.date);
+  if (!date || !title.toLowerCase().endsWith(date.toLowerCase())) return title;
+  const prefix = title.slice(0, -date.length);
+  return /\s[—–-]\s*$/.test(prefix) ? prefix.replace(/\s+[—–-]\s*$/, "").trim() : title;
 }
 
 // Getty embed helper – parses the embed HTML and runs the scripts
@@ -424,10 +436,10 @@ const getAcousticDress = (show) => {
 const renderAcousticDress = (show) => {
   const outfit = getAcousticDress(show);
   if (!outfit) return null;
-  return <div className="mt-3 rounded-xl border border-[#e3d5dd] bg-[#faf7fb] p-3 text-center">
-    <p className="text-[10px] font-semibold uppercase tracking-wider text-[#6b7db3]">Acoustic dress</p>
-    <button type="button" onClick={() => openOutfitHistory(outfit)} className="mt-1 font-serif text-sm font-semibold text-[#8e3e3e] hover:underline">{outfit.name}</button>
-  </div>;
+  return <p className="mb-3 flex flex-wrap items-baseline justify-center gap-x-1.5 text-sm text-[#596995]">
+    <span>Acoustic dress:</span>
+    <button type="button" onClick={() => openOutfitHistory(outfit)} className="font-semibold text-[#8e3e3e] underline underline-offset-2 hover:text-[#6b7db3]">{outfit.name}</button>
+  </p>;
 };
 
 // Find every documented performance of a song
@@ -841,10 +853,10 @@ styles={{
     className="text-2xl md:text-3xl font-semibold text-[#3d3051] mb-2 leading-snug"
     style={{ fontFamily: '"Newsreader", Georgia, serif' }}
   >
-    {selectedShow.showDisplayName}
+    {formatConcertHeadline(selectedShow)}
   </h2>
 
-  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-[#596995]">
+  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-base md:text-lg font-semibold text-[#596995]">
 
     {selectedShow.date && (
       <span>{formatDate(selectedShow.date)}</span>
@@ -891,6 +903,8 @@ styles={{
       Surprise Songs
     </h3>
 
+    {renderAcousticDress(selectedShow)}
+
     <div
       className={`grid gap-3 ${
         selectedShow.surprise1 && selectedShow.surprise2
@@ -904,8 +918,6 @@ styles={{
       ))}
 
     </div>
-
-    {renderAcousticDress(selectedShow)}
 
   </section>
 )}
@@ -932,12 +944,8 @@ styles={{
 
   <header className="text-center mb-5">
 
-    <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#6b7db3] mb-1">
-      ✦ The Eras Tour Wardrobe ✦
-    </p>
-
     <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#3d3d6b]">
-      The Outfits
+      The Eras Tour Wardrobe
     </h2>
 
     <div
@@ -948,11 +956,6 @@ styles={{
       <span className="text-[#b66b6b] text-xs">✦</span>
       <span className="w-12 h-px bg-[#b66b6b]/50" />
     </div>
-
-    <p className="text-xs md:text-sm text-[#596995]">
-      {outfitsForSelectedShow.length} documented{" "}
-      {outfitsForSelectedShow.length === 1 ? "outfit" : "outfits"} from this show.
-    </p>
 
   </header>
 
@@ -1163,12 +1166,12 @@ styles={{
               {/* Performance Details */}
               {historyPopup.type === "song" && (
                 <div className="mt-3">
+                  {renderAcousticDress(show)}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {show.performances?.map((performance) => (
                       <PerformanceDetails key={performance.slot} performance={performance} target={historyPopup.songKey} />
                     ))}
                   </div>
-                  {renderAcousticDress(show)}
                 </div>
               )}
 
