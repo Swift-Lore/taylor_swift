@@ -83,7 +83,7 @@ export default function AdSlot({
     resizeObserver.disconnect();
     scriptObserver.disconnect();
   };
-}, [config.slot, pathname]);
+}, [config.slot, pathname, isMobile, variant]);
 
   return (
     <div
