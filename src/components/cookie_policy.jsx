@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function CookiePolicyPage() {
   return (
-    <div className="bg-[#e6edf7] min-h-screen py-8">
+    <div className="bg-[#e6edf7] min-h-screen pt-5 md:pt-7 pb-8">
       {/* Main Content */}
       <div className="max-w-4xl mx-auto px-4">
         <div className="bg-white rounded-xl border border-[#ffcaca] p-8 shadow-lg">
