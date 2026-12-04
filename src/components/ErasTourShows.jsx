@@ -134,6 +134,16 @@ const currentShowIndex = shows.findIndex(
   const [outfits, setOutfits] = useState([]);
   const [loadingOutfits, setLoadingOutfits] = useState(true);
 
+// History popup
+const [historyPopup, setHistoryPopup] = useState(null);
+const historyDialogRef = useRef(null);
+
+useEffect(() => {
+  if (historyPopup && !historyDialogRef.current?.open) {
+    historyDialogRef.current?.showModal();
+  }
+}, [historyPopup]);
+
   // Scroll to top when page mounts
   useEffect(() => {
     window.scrollTo(0, 0);
