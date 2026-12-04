@@ -108,7 +108,7 @@ export default function AdSlot({
   display: "block",
   width: "100%",
   ...(isMobile && variant === "leaderboard"
-    ? { height: "100px" }
+    ? { height: "50px" }
     : {}),
 }}
 data-full-width-responsive="false"
