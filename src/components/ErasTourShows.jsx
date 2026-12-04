@@ -384,7 +384,38 @@ styles={{
         </div>
       )}
 
-      {/* Show detail card */}
+      {/* Previous / Next Show Navigation */}
+{!loading && selectedShow && (
+  <div className="flex items-center justify-between gap-2 mb-4">
+
+    <button
+      type="button"
+      disabled={currentShowIndex <= 0}
+      onClick={() => selectShow(shows[currentShowIndex - 1]?.id)}
+      className="inline-flex items-center gap-1 text-xs md:text-sm font-medium text-[#6b7db3] hover:text-[#3d3d6b] disabled:opacity-30 disabled:cursor-not-allowed"
+    >
+      <span aria-hidden="true">‹</span>
+      Previous Show
+    </button>
+
+    <span className="text-xs text-[#596995] whitespace-nowrap">
+      Show {currentShowIndex + 1} of {shows.length}
+    </span>
+
+    <button
+      type="button"
+      disabled={currentShowIndex >= shows.length - 1}
+      onClick={() => selectShow(shows[currentShowIndex + 1]?.id)}
+      className="inline-flex items-center gap-1 text-xs md:text-sm font-medium text-[#6b7db3] hover:text-[#3d3d6b] disabled:opacity-30 disabled:cursor-not-allowed"
+    >
+      Next Show
+      <span aria-hidden="true">›</span>
+    </button>
+
+  </div>
+)}
+
+{/* Show detail card */}
       {!loading && selectedShow && (
         <div className="glass-soft card-soft rounded-xl bg-white/70 px-5 py-6 md:px-7 md:py-7 border border-[#f3d6d6] space-y-5">
           <div className="border-b border-[#f5e3e3] pb-4">
