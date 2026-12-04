@@ -591,7 +591,11 @@ useEffect(() => {
   }
 
   // Derived flags
-  const hasVideos = !!event.YOUTUBE;
+const isErasTourShow =
+  event["Eras Show #"] != null &&
+  String(event["Eras Show #"]).trim() !== "";
+
+const hasVideos = !!event.YOUTUBE;
   const hasNotes = !!event.NOTES && event.NOTES.trim() !== "";
   const hasSources = nonImageLinks.length > 0 || sourceImages.length > 0;
   const instagramUrls = event?.INSTAGRAM
