@@ -591,9 +591,31 @@ styles={{
               {song.label}
             </p>
 
-            <p className="font-serif text-base md:text-xl font-semibold text-[#3d3d6b] whitespace-pre-line break-words">
-              {song.value}
-            </p>
+            <div className="flex flex-col items-center gap-2">
+
+  {splitSongs(song.value).map((songName, index) => {
+    const performanceCount = getSongShows(songName).length;
+
+    return (
+      <button
+        key={`${songName}-${index}`}
+        type="button"
+        onClick={() => openSongHistory(songName)}
+        className="group flex flex-col items-center gap-1 text-center"
+      >
+        <span className="font-serif text-base md:text-xl font-semibold text-[#3d3d6b] group-hover:text-[#8e3e3e] group-hover:underline transition-colors break-words">
+          {songName}
+        </span>
+
+        <span className="text-[10px] md:text-xs text-[#6b7db3] group-hover:text-[#8e3e3e]">
+          ↻ Performed at {performanceCount}{" "}
+          {performanceCount === 1 ? "show" : "shows"} ›
+        </span>
+      </button>
+    );
+  })}
+
+</div>
           </div>
         ))}
 
