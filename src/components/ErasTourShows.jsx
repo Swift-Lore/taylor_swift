@@ -616,6 +616,15 @@ styles={{
           </p>
         )}
 
+      {/* Inline ad */}
+{import.meta.env.PROD && !loading && selectedShow && (
+  <AdSlot
+    variant="rectangle"
+    maxWidthClass="max-w-5xl"
+    className="my-6"
+  />
+)}
+      
       {/* If no show at all */}
       {!loading && !selectedShow && !error && (
         <p className="text-sm text-[#6b7db3] italic mt-4">
