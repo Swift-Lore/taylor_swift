@@ -1485,7 +1485,7 @@ onClick={() => {
           </div>
 
           {/* View mode toggle */}
-          <div className="flex items-center gap-1 ml-auto">
+          <div className="flex items-center justify-center gap-1 md:ml-auto">
             <button
               type="button"
               className={`px-3 py-1 text-xs rounded-full border ${
