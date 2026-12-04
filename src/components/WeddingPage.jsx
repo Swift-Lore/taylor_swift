@@ -570,7 +570,7 @@ export default function WeddingPage() {
                 <div className="relative w-full sm:w-auto" ref={dropdownRef}>
                   <button
                     onClick={() => setShowTypeDropdown((s) => !s)}
-                    className="flex items-center justify-between gap-2 bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[220px]"
+                    className="flex items-center justify-between gap-2 bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-2 text-sm w-full sm:w-auto sm:min-w-[220px]"
                   >
                     <span>
                       {activeGuestTypes.length > 0
