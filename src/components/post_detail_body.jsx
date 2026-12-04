@@ -649,7 +649,39 @@ const twitterUrls = event?.TWITTER
     </div>
   )}
 
-  {/* Nearby Events */}
+  {/* Eras Tour Concert View Navigation */}
+{isErasTourShow && postId && (
+  <div className="mt-5 mb-2">
+
+    <nav
+      aria-label="Concert views"
+      className="flex justify-start border-b border-[#c5cae9]"
+    >
+      <Link
+        to={`/eras-tour-shows?id=${encodeURIComponent(postId)}`}
+        className="px-4 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] border-transparent text-[#6b7db3] hover:text-[#3d3d6b] text-center transition-colors"
+      >
+        Show &amp; Outfits
+      </Link>
+
+      <Link
+        to={`/post_details?id=${encodeURIComponent(postId)}`}
+        aria-current="page"
+        className="px-4 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] border-[#b66b6b] text-[#8e3e3e] text-center"
+      >
+        Event Coverage
+      </Link>
+    </nav>
+
+    <p className="text-xs text-[#596995] mt-2">
+      Explore the outfits and surprise songs from this show, or browse
+      its historical notes, social media posts and sources below.
+    </p>
+
+  </div>
+)}
+
+{/* Nearby Events */}
 {event?.DATE && (
   <NearbyEvents
     key={postId}
