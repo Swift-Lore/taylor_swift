@@ -1246,12 +1246,10 @@ const CalendarModal = () => {
       <div className="max-w-6xl mx-auto px-4 mb-6">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-serif text-[#8e3e3e] mb-4">
-            Swift-Lore
+            The Taylor Swift Archive
           </h1>
           <p className="text-[#6b7db3] text-lg max-w-2xl mx-auto">
-            Welcome to Swift-Lore, a fan-made interactive timeline exploring 
-            Taylor Swift's career history, releases, Easter eggs, and more. 
-            Browse events, filter by keywords, or search for specific moments.
+            Explore Taylor Swift’s history through a fan-made, interactive timeline of career milestones, music releases, appearances, Easter eggs and more.
           </p>
         </div>
       </div>
