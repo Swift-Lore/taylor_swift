@@ -1512,7 +1512,7 @@ onClick={() => {
 
           {/* Reset Filters button */}
           <button
-            className="flex items-center bg-white text-[#b91c1c] border border-[#b91c1c] rounded-full px-4 py-1.5 text-sm"
+            className="flex items-center justify-center col-span-2 md:col-span-1 bg-white text-[#b91c1c] border border-[#b91c1c] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto"
             onClick={resetAllFilters}
           >
             Reset filters
