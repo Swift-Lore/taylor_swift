@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import Select from "react-select";
 import { Link, useSearchParams } from "react-router-dom";
 import AdSlot from "./adslot";
+import { setErasShowMetadata } from "../lib/pageMetadata";
 
 const SERVER_EVENTS_ENDPOINT = import.meta.env.VITE_EVENTS_ENDPOINT || "";
 
