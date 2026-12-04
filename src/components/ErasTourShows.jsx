@@ -525,15 +525,6 @@ styles={{
         </div>
       )}
 
-                        {/* Inline ad */}
-{import.meta.env.PROD && !loading && selectedShow && (
-  <AdSlot
-    variant="rectangle"
-    maxWidthClass="max-w-5xl"
-    className="my-6"
-  />
-)}
-
       {/* Outfits grid for this show */}
       {!loading &&
         selectedShow &&
