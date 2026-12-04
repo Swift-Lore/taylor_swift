@@ -25,6 +25,7 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const menuRef = useRef(null);
+const closeButtonRef = useRef(null);
 
   const urlQuery =
     new URLSearchParams(location.search).get("q") || "";
