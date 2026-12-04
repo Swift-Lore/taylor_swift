@@ -19,7 +19,9 @@ export default function AdSlot({
     rectangle: "8756354114",
   };
 
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+  () => window.matchMedia("(max-width: 640px)").matches
+);
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 640px)");
     const apply = () => setIsMobile(mq.matches);
