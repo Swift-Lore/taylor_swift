@@ -1263,8 +1263,8 @@ const CalendarModal = () => {
 </div>
 
       {/* Filters */}
-      <div className="max-w-6xl mx-auto px-4 mb-6">
-        <div className="relative flex flex-wrap gap-2 py-4 items-center overflow-visible">
+<div className="max-w-6xl mx-auto px-4 mb-5">
+  <div className="relative flex flex-wrap gap-2 py-2 items-center overflow-visible">
           {/* Sort By */}
           <div className="relative">
             <button
