@@ -154,3 +154,21 @@ h6 {
   -ms-user-select: text !important;
   user-select: text !important;
 }
+
+/* Mobile navigation logo */
+@media (max-width: 767px) {
+  .mobile-menu-logo {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+
+  .mobile-menu-logo:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  .mobile-menu-logo-image {
+    opacity: 1 !important;
+    filter: saturate(1.6) contrast(1.2) brightness(0.93);
+  }
+}

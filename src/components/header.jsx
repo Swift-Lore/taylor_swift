@@ -25,6 +25,7 @@ export default function Header() {
   const navigate = useNavigate();
   const location = useLocation();
   const menuRef = useRef(null);
+const closeButtonRef = useRef(null);
 
   const urlQuery =
     new URLSearchParams(location.search).get("q") || "";
@@ -62,8 +63,9 @@ export default function Header() {
   };
 
   const openMenu = () => {
-    menuRef.current?.showModal();
-  };
+  menuRef.current?.showModal();
+  closeButtonRef.current?.focus();
+};
 
   const closeMenu = () => {
     menuRef.current?.close();
@@ -173,20 +175,29 @@ export default function Header() {
           {/* Drawer header */}
           <div className="flex items-center justify-between mb-6">
 
-            <Link to="/" onClick={closeMenu}>
-              <img
-                src="/images/swift_lore.png"
-                alt="Swift Lore home"
-                className="w-[160px] h-auto object-contain"
-              />
-            </Link>
+            <Link
+  to="/"
+  onClick={closeMenu}
+  className="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9fa8f5]"
+>
+  <img
+    src="/images/swift_lore.png"
+    alt="Swift Lore home"
+    className="w-[160px] h-auto object-contain"
+    style={{
+  opacity: 1,
+  filter: "saturate(2) brightness(0.78) drop-shadow(0 1px 2px rgba(61, 61, 107, 0.35))",
+}}
+  />
+</Link>
 
             <button
-              type="button"
-              onClick={closeMenu}
-              aria-label="Close navigation menu"
-              className="w-10 h-10 rounded-full flex items-center justify-center text-[#3d3d6b] hover:bg-[#e6eaf7]"
-            >
+  ref={closeButtonRef}
+  type="button"
+  onClick={closeMenu}
+  aria-label="Close navigation menu"
+  className="w-10 h-10 rounded-full flex items-center justify-center text-[#3d3d6b] hover:bg-[#e6eaf7] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9fa8f5]"
+>
               <X size={22} />
             </button>
 
