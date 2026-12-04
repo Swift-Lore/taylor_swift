@@ -1517,23 +1517,6 @@ onClick={() => {
           >
             Reset filters
           </button>
-
-          {/* Clear keyword filters button (when some selected) */}
-          {filterKeywords.length > 0 && (
-            <div className="relative">
-              <button
-                className="flex items-center justify-between bg-[#b91c1c] text-white rounded-full px-4 py-1.5 text-sm"
-                onClick={() => {
-                  setFilterKeywords([])
-                  resetPagination()
-                }}
-              >
-                Clear {filterKeywords.length} Filter
-                {filterKeywords.length !== 1 ? "s" : ""}
-                <span className="ml-2">×</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
