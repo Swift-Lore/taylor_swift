@@ -294,7 +294,79 @@ const handleSelectChange = (selectedOption) => {
   selectShow(selectedOption?.value || "");
 };
 
-  // Outfits linked to the selected show
+  // Normalize song titles
+const normalizeSong = (name) =>
+  String(name || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+
+// Separate songs within mashups
+const splitSongs = (value) =>
+  (Array.isArray(value) ? value : [value])
+    .flatMap((item) =>
+      String(item || "").split(
+        /\s*\+\s*|\s+\/\s+|\s+[x×]\s+|\s*\|\|\s*/i
+      )
+    )
+    .map((song) => song.trim())
+    .filter(Boolean);
+
+// Find shows where a specific outfit was worn
+const getOutfitShows = (outfit) => {
+  const linkedIds = new Set(
+    Array.isArray(outfit.showIds) ? outfit.showIds : []
+  );
+
+  return shows.filter((show) => linkedIds.has(show.id));
+};
+
+// Open outfit history
+const openOutfitHistory = (outfit) => {
+  setHistoryPopup({
+    type: "outfit",
+    title: outfit.name || "Outfit",
+    subtitle: outfit.eraSection,
+    shows: getOutfitShows(outfit),
+  });
+};
+
+// Find every documented performance of a song
+const getSongShows = (songName) => {
+  const target = normalizeSong(songName);
+
+  return shows
+    .map((show) => {
+      const performances = [
+        show.surprise1,
+        show.surprise2,
+      ].filter((performance) =>
+        splitSongs(performance).some(
+          (song) => normalizeSong(song) === target
+        )
+      );
+
+      return {
+        ...show,
+        performances,
+      };
+    })
+    .filter((show) => show.performances.length > 0);
+};
+
+// Open surprise song history
+const openSongHistory = (songName) => {
+  setHistoryPopup({
+    type: "song",
+    title: songName,
+    shows: getSongShows(songName),
+  });
+};
+
+// Outfits linked to the selected show
   const outfitsForSelectedShow = selectedShow
     ? outfits.filter(
         (o) => Array.isArray(o.showIds) && o.showIds.includes(selectedShow.id)
