@@ -961,11 +961,6 @@ styles={{
       <span className="w-12 h-px bg-[#b66b6b]/50" />
     </div>
 
-    <p className="text-xs md:text-sm text-[#596995]">
-      {outfitsForSelectedShow.length} documented{" "}
-      {outfitsForSelectedShow.length === 1 ? "outfit" : "outfits"} from this show.
-    </p>
-
   </header>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
