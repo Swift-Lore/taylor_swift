@@ -103,7 +103,7 @@ export default function CookiePolicyPage() {
               </div>
               <div className="bg-[#f8f4fa] border border-[#c5cae9] rounded-lg p-2">
                 <p className="text-[#3d3d6b] text-xs font-medium">
-                  ⚠️ These cookies are only used with your <strong>explicit consent</strong> (required in EU/UK/Brazil).
+                  These cookies are only used with your <strong>explicit consent</strong> (required in EU/UK/Brazil).
                 </p>
               </div>
             </div>
