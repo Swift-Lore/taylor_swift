@@ -1264,11 +1264,11 @@ const CalendarModal = () => {
 
       {/* Filters */}
 <div className="max-w-6xl mx-auto px-4 mb-5">
-  <div className="relative flex flex-wrap gap-2 py-2 items-center overflow-visible">
+  <div className="relative grid grid-cols-2 md:flex md:flex-wrap gap-2 py-2 items-center overflow-visible">
           {/* Sort By */}
           <div className="relative">
             <button
-              className="flex items-center justify-between bg.white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[120px] bg-white"
+              className="flex items-center justify-between bg.white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto md:min-w-[120px] bg-white"
               onClick={() =>
                 handleSortChange(sortOrder === "asc" ? "desc" : "asc")
               }
@@ -1283,9 +1283,9 @@ const CalendarModal = () => {
           {/* Filter Keywords dropdown */}
           <div className="relative">
             <button
-              className="flex items-center justify-between bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[150px]"
-              onClick={() => {
-                const next = !showKeywordDropdown
+              className="flex items-center justify-between bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto md:min-w-[150px]"
+onClick={() => {
+  const next = !showKeywordDropdown
                 setShowKeywordDropdown(next)
               }}
             >
@@ -1407,8 +1407,8 @@ const CalendarModal = () => {
           <div className="relative">
             <input
               type="text"
-              placeholder="Start Date (MM/DD/YYYY)"
-              className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[170px]"
+              placeholder="Start (MM/DD/YYYY)"
+              className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-2 md:px-4 py-1.5 text-xs sm:text-sm w-full min-w-0 md:w-auto md:min-w-[170px]"
               value={startDateInput}
               onChange={(e) => handleStartDateChange(e.target.value)}
             />
@@ -1418,29 +1418,29 @@ const CalendarModal = () => {
           <div className="relative">
             <input
               type="text"
-              placeholder="End Date (MM/DD/YYYY)"
-              className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[170px]"
+              placeholder="End (MM/DD/YYYY)"
+              className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-2 md:px-4 py-1.5 text-xs sm:text-sm w-full min-w-0 md:w-auto md:min-w-[170px]"
               value={endDateInput}
               onChange={(e) => handleEndDateChange(e.target.value)}
             />
           </div>
 
                     {/* Month/Day */}
-<div className="relative">
+<div className="relative col-start-2 row-start-4 md:col-auto md:row-auto">
   <input
     type="text"
     placeholder="Month/Day (MM/DD)"
-    className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[150px]"
+    className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-2 md:px-4 py-1.5 text-xs sm:text-sm w-full min-w-0 md:w-auto md:min-w-[150px]"
     value={monthDay}
     onChange={(e) => handleMonthDayChange(e.target.value)}
   />
 </div>
 
 {/* Standalone Calendar Button */}
-<div className="relative">
+<div className="relative col-start-1 row-start-4 md:col-auto md:row-auto">
   <button
     onClick={() => setShowCalendar(true)}
-    className="flex items-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-4 py-1.5 text-sm hover:bg-[#f8d7da] transition-colors"
+    className="flex items-center justify-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto hover:bg-[#f8d7da] transition-colors"
     type="button"
   >
     <Calendar size={16} />
@@ -1448,21 +1448,9 @@ const CalendarModal = () => {
   </button>
 </div>
 
-{/* ✅ ADD THIS: Date Calculator Button */}
-<div className="relative">
-  <button
-    onClick={() => setShowDateCalc(true)}
-    className="flex items-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-4 py-1.5 text-sm hover:bg-[#f8d7da] transition-colors"
-    type="button"
-  >
-    <Clock size={16} />
-    <span>Date Calc</span>
-  </button>
-</div>
-
           {/* Search */}
-          <div className="relative flex-grow min-w-[200px]">
-            <form onSubmit={handleSearch} className="relative ml-2">
+          <div className="relative col-span-2 order-first md:order-none md:flex-grow min-w-0 md:min-w-[200px]">
+  <form onSubmit={handleSearch} className="relative md:ml-2">
               <input
                 type="text"
                 placeholder="Search any keywords"
@@ -1484,8 +1472,20 @@ const CalendarModal = () => {
             </form>
           </div>
 
-          {/* View mode toggle */}
-          <div className="flex items-center gap-1 ml-auto">
+          {/* Date Calculator Button */}
+<div className="relative">
+  <button
+    onClick={() => setShowDateCalc(true)}
+    className="inline-flex flex-nowrap items-center justify-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-3 py-1.5 text-xs sm:text-sm w-full md:w-auto whitespace-nowrap hover:bg-[#f8d7da] transition-colors"
+    type="button"
+  >
+    <Clock size={14} className="shrink-0" />
+    <span>Date Calc</span>
+  </button>
+</div>
+
+{/* View mode toggle */}
+          <div className="flex items-center justify-center gap-1 md:ml-auto">
             <button
               type="button"
               className={`px-3 py-1 text-xs rounded-full border ${
@@ -1512,28 +1512,11 @@ const CalendarModal = () => {
 
           {/* Reset Filters button */}
           <button
-            className="flex items-center bg-white text-[#b91c1c] border border-[#b91c1c] rounded-full px-4 py-1.5 text-sm"
+            className="flex items-center justify-center col-span-2 md:col-span-1 bg-white text-[#8e3e3e] border border-[#b66b6b] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto hover:bg-[#f8d7da] transition-colors"
             onClick={resetAllFilters}
           >
             Reset filters
           </button>
-
-          {/* Clear keyword filters button (when some selected) */}
-          {filterKeywords.length > 0 && (
-            <div className="relative">
-              <button
-                className="flex items-center justify-between bg-[#b91c1c] text-white rounded-full px-4 py-1.5 text-sm"
-                onClick={() => {
-                  setFilterKeywords([])
-                  resetPagination()
-                }}
-              >
-                Clear {filterKeywords.length} Filter
-                {filterKeywords.length !== 1 ? "s" : ""}
-                <span className="ml-2">×</span>
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
