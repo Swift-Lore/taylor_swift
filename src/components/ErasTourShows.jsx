@@ -203,15 +203,6 @@ const currentShowIndex = shows.findIndex(
           });
 
         setShows(normalized);
-
-        if (normalized.length > 0) {
-          const first = normalized[0];
-          setSelectedShowId(first.id);
-          setSelectedShow(first);
-        } else {
-          setSelectedShowId("");
-          setSelectedShow(null);
-        }
       } catch (err) {
         console.error("ErasTourShows loadShows error:", err);
         setError(
