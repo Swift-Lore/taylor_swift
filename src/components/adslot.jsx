@@ -101,7 +101,7 @@ export default function AdSlot({
         }}
       >
         <ins
-          key={`${variant}-${config.slot}-${pathname}`}
+          key={`${variant}-${config.slot}-${pathname}-${isMobile}`}
           ref={insRef}
           className="adsbygoogle"
           style={{
