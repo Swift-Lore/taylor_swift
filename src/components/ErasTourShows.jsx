@@ -945,7 +945,7 @@ styles={{
   <header className="text-center mb-5">
 
     <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#3d3d6b]">
-      The Outfits
+      The Eras Tour Wardrobe
     </h2>
 
     <div
