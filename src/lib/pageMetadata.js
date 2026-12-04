@@ -92,6 +92,44 @@ export function setEventMetadata(event, id) {
   });
 }
 
+export function setErasShowMetadata(show) {
+  if (!show?.id) return;
+
+  const title = String(
+    show.showDisplayName || show.event || "The Eras Tour"
+  ).trim();
+
+  const parsedDate = show.date ? new Date(show.date) : null;
+
+  const date =
+    parsedDate && !Number.isNaN(parsedDate.getTime())
+      ? parsedDate.toLocaleDateString("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          timeZone: "UTC",
+        })
+      : "";
+
+  const details = [title, date, show.venue]
+    .filter(Boolean)
+    .join(" · ");
+
+  const summary = `Explore the outfits, surprise songs and concert details from ${details}.`;
+
+  const description =
+    summary.length > 160
+      ? `${summary.slice(0, 157).trimEnd()}...`
+      : summary;
+
+  applyPageMetadata({
+    title: `${title} — Outfits & Surprise Songs | Swift Lore`,
+    description,
+    canonical: `${SITE_URL}/eras-tour-shows`,
+    type: "website",
+  });
+}
+
 export function usePageMetadata() {
   const { pathname, search } = useLocation();
   useEffect(() => {
