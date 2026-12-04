@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-[#e6edf7] min-h-screen py-8">
+    <div className="bg-[#e6edf7] min-h-screen pt-5 md:pt-7 pb-8">
       {/* Main Content */}
       <div className="max-w-4xl mx-auto px-4">
-        <div className="bg-white rounded-xl border border-[#ffcaca] p-8 shadow-lg">
+        <div className="bg-white/80 rounded-2xl border border-[#c5cae9] p-5 md:p-8 shadow-sm">
           {/* Header */}
           <div className="text-center mb-8">
             <h1 className="text-3xl font-bold text-[#b91c1c] mb-2">Privacy Policy</h1>
