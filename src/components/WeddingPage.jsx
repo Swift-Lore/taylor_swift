@@ -634,10 +634,43 @@ export default function WeddingPage() {
                 )}
               </div>
 
-              {/* Result count */}
-              <p className="text-center text-xs text-[#6b7db3] mb-4">
-                Showing {filteredGuests.length} of {guestRecords.length} guests
-              </p>
+              {/* Result count and view controls */}
+<div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+
+  <p className="text-xs text-[#596995]">
+    Showing {filteredGuests.length} of {guestRecords.length} guests
+  </p>
+
+  <div className="inline-flex items-center gap-1 rounded-full bg-white border border-[#c5cae9] p-1">
+
+    <button
+      type="button"
+      onClick={() => setViewMode("card")}
+      aria-pressed={viewMode === "card"}
+      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+        viewMode === "card"
+          ? "bg-[#3d3d6b] text-white"
+          : "text-[#6b7db3] hover:bg-[#eef0fb]"
+      }`}
+    >
+      Cards
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setViewMode("compact")}
+      aria-pressed={viewMode === "compact"}
+      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+        viewMode === "compact"
+          ? "bg-[#3d3d6b] text-white"
+          : "text-[#6b7db3] hover:bg-[#eef0fb]"
+      }`}
+    >
+      Compact
+    </button>
+
+  </div>
+</div>
 
               {/* Guest list — Card view (grid) or Compact view (stacked rows) */}
               {filteredGuests.length > 0 ? (
