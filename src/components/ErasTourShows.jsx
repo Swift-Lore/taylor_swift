@@ -254,7 +254,14 @@ const currentShowIndex = shows.findIndex(
     loadOutfits();
   }, []);
 
-  // Options for react-select
+  // Update the browser title for the selected concert
+useEffect(() => {
+  if (!loading && selectedShow && requestedShowId) {
+    setErasShowMetadata(selectedShow);
+  }
+}, [loading, selectedShow, requestedShowId]);
+
+// Options for react-select
   const showOptions = shows.map((show) => ({
     value: show.id,
     label: show.showDisplayName,
