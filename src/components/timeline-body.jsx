@@ -1448,18 +1448,6 @@ onClick={() => {
   </button>
 </div>
 
-{/* ✅ ADD THIS: Date Calculator Button */}
-<div className="relative">
-  <button
-    onClick={() => setShowDateCalc(true)}
-    className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-2 md:px-4 py-1.5 text-xs sm:text-sm w-full min-w-0 md:w-auto md:min-w-[150px]"
-    type="button"
-  >
-    <Clock size={16} />
-    <span>Date Calc</span>
-  </button>
-</div>
-
           {/* Search */}
           <div className="relative col-span-2 md:flex-grow min-w-0 md:min-w-[200px]">
   <form onSubmit={handleSearch} className="relative md:ml-2">
