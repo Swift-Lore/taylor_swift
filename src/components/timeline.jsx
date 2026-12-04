@@ -1098,24 +1098,21 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
 
   <div className="flex-1 min-w-0">
 
-          {/* Ad block — wrapper always stays mounted (keeps the reserved
-              90px height stable), only the actual AdSlot inside toggles.
-              This is what stops the page jump on Next/Previous: before,
-              the whole block (including its min-height) unmounted during
-              every date-change fetch, collapsing the space and shifting
-              everything below it up, then back down when the ad returned. */}
-          <div className="w-full flex justify-center mb-2 min-h-[90px]">
-            {import.meta.env.PROD &&
-              !isLoading &&
-              !isInitialLoad &&
-allRecords.length > 0 && (
-                <AdSlot
-                  variant="leaderboard"
-                  maxWidthClass="max-w-6xl"
-                  className="relative z-10"
-                />
-              )}
-          </div>
+          {/* Desktop top advertisement */}
+{import.meta.env.PROD && (
+  <div className="hidden lg:flex w-full justify-center mb-2 min-h-[90px]">
+    {!isLoading &&
+      !isInitialLoad &&
+      allRecords.length > 0 &&
+      window.matchMedia("(min-width: 1024px)").matches && (
+        <AdSlot
+          variant="leaderboard"
+          maxWidthClass="max-w-6xl"
+          className="relative z-10"
+        />
+      )}
+  </div>
+)}
 
           {/* Mobile view toggle */}
 <div className="lg:hidden flex justify-center gap-2 pt-2 pb-2">
@@ -1371,6 +1368,21 @@ allRecords.length > 0 && (
 
   </div>
 )}
+
+{/* Mobile advertisement below date controls */}
+{import.meta.env.PROD &&
+  !isLoading &&
+  !isInitialLoad &&
+  allRecords.length > 0 &&
+  window.matchMedia("(max-width: 1023px)").matches && (
+    <div className="lg:hidden w-full flex justify-center my-3">
+      <AdSlot
+        variant="leaderboard"
+        maxWidthClass="max-w-full"
+        noOuterPadding={true}
+      />
+    </div>
+  )}
 
 {/* Mobile Timeline – only show when there are events */}
           {records.length > 0 && (

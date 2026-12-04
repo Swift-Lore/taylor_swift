@@ -19,7 +19,9 @@ export default function AdSlot({
     rectangle: "8756354114",
   };
 
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(
+  () => window.matchMedia("(max-width: 640px)").matches
+);
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 640px)");
     const apply = () => setIsMobile(mq.matches);
@@ -81,7 +83,7 @@ export default function AdSlot({
     resizeObserver.disconnect();
     scriptObserver.disconnect();
   };
-}, [config.slot, pathname]);
+}, [config.slot, pathname, isMobile, variant]);
 
   return (
     <div
@@ -99,10 +101,17 @@ export default function AdSlot({
         }}
       >
         <ins
-          key={`${variant}-${config.slot}-${pathname}`}
+          key={`${variant}-${config.slot}-${pathname}-${isMobile}`}
           ref={insRef}
           className="adsbygoogle"
-          style={{ display: "block", width: "100%" }}
+          style={{
+  display: "block",
+  width: "100%",
+  ...(isMobile && variant === "leaderboard"
+    ? { height: "100px" }
+    : {}),
+}}
+data-full-width-responsive="false"
           data-ad-client={AD_CLIENT}
           data-ad-slot={config.slot}
         />
