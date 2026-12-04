@@ -61,7 +61,7 @@ const OTHER_SONGS = new Map([
   ["Thinking Out Loud", { artist: "Ed Sheeran", album: "×", guestSong: true }],
   ["Espresso", { artist: "Sabrina Carpenter", album: "Short n' Sweet", guestSong: true }],
   ["Please Please Please", { artist: "Sabrina Carpenter", album: "Short n' Sweet", guestSong: true }],
-  ["us.", { artist: "Gracie Abrams ft. Taylor Swift", album: "The Secret of Us", collaboration: true }],
+  ["us.", { artist: "Gracie Abrams", album: "The Secret of Us", collaboration: true }],
   ["I Love You, I'm Sorry", { artist: "Gracie Abrams", album: "The Secret of Us", guestSong: true }],
   ["I Miss You, I'm Sorry", { artist: "Gracie Abrams", album: "minor", guestSong: true }],
   ["I Don't Wanna Live Forever", { album: "Fifty Shades Darker" }],
@@ -112,13 +112,16 @@ function PerformanceDetails({ performance, target, onSong, getCount }) {
     <div className="space-y-2">
       {songs.map((song, index) => {
         const count = getCount?.(song.title);
+        const guestIsAlreadyNamed = guests.some((guest) => songKey(guest) === songKey(song.artist));
         const inner = <><span className={`font-serif text-base font-semibold break-words ${onSong ? "group-hover:underline" : ""}`} style={{ color: song.color || "#3d3d6b" }}>{song.title}</span>
           <span className="flex flex-wrap justify-center items-center gap-1.5 text-[11px]">
-            {song.artist && <span className="text-[#596995]">{song.artist}</span>}
-            {song.album && <span className="rounded-full px-2 py-0.5 border" style={{ color: song.color || "#596995", borderColor: song.color || "#aab2c8" }}>{song.album}</span>}
+            {song.artist && !guestIsAlreadyNamed && <span className="text-[#596995]">{song.artist}</span>}
+            {song.album && (song.color
+              ? <span className="rounded-full px-2 py-0.5 border" style={{ color: song.color, borderColor: song.color }}>{song.album}</span>
+              : <span className="text-[#596995] italic">{song.album}</span>)}
             {song.track && <span className="rounded-full bg-[#eef0fb] px-2 py-0.5 text-[#3d3d6b]">Track {song.track}</span>}
           </span>
-          {(song.guestSong || song.collaboration || song.cover) && <span className="text-[10px] text-[#596995]">{song.collaboration ? "Collaboration" : song.cover ? "Cover" : "Guest artist song"}</span>}
+          {song.cover && <span className="text-[10px] text-[#596995]">Cover</span>}
           {sequential && song.guest && <span className="text-[10px] text-[#8e3e3e]">With {song.guest}</span>}
           {getCount && <span className="text-[10px] text-[#6b7db3]">↻ Performed at {count} {count === 1 ? "show" : "shows"} ›</span>}</>;
         const style = `w-full min-w-0 flex flex-col items-center gap-1 rounded-lg p-2 ${target === song.key ? "bg-[#f0e1ea] ring-1 ring-[#b66b6b]/40" : "bg-white/70"}`;
