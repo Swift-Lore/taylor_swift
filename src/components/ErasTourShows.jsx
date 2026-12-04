@@ -1144,7 +1144,8 @@ styles={{
                     type="button"
                     onClick={() => {
                       historyDialogRef.current?.close();
-                      selectShow(show.id);
+setBrowseMode("show");
+selectShow(show.id);
 
                       window.scrollTo({
                         top: 0,
