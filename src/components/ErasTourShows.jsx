@@ -275,7 +275,7 @@ export default function ErasTourShows() {
     : [];
 
   return (
-    <section className="max-w-5xl mx-auto px-4 py-10 min-h-[60vh]">
+    <section className="max-w-5xl mx-auto px-4 pt-5 md:pt-7 pb-8 min-h-[60vh]">
       {/* Loading / error state */}
       {loading && (
         <div className="mb-4 text-center text-sm text-[#6b7db3] italic">
