@@ -944,10 +944,6 @@ styles={{
 
   <header className="text-center mb-5">
 
-    <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#6b7db3] mb-1">
-      ✦ The Eras Tour Wardrobe ✦
-    </p>
-
     <h2 className="font-serif text-2xl md:text-3xl font-bold text-[#3d3d6b]">
       The Outfits
     </h2>
