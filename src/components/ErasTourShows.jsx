@@ -637,7 +637,91 @@ styles={{
         </div>
       )}
 
-      {/* Previous / Next Show Navigation */}
+      {/* Browse by Surprise Song */}
+{browseMode === "song" && !loading && !error && (
+  <div className="max-w-3xl mx-auto mb-6">
+
+    <div className="flex flex-col md:flex-row md:items-center gap-3">
+
+      <label
+        htmlFor="surprise-song-search"
+        className="text-sm font-medium text-[#8e3e3e] md:w-40"
+      >
+        Select a song:
+      </label>
+
+      <div className="w-full md:flex-1">
+        <Select
+          inputId="surprise-song-search"
+          options={songOptions}
+          value={null}
+          onChange={(option) => {
+            if (option) {
+              openSongHistory(option.songName);
+            }
+          }}
+          placeholder="Search for a surprise song..."
+          noOptionsMessage={() => "No matching songs"}
+          isSearchable
+          styles={browseSelectStyles}
+        />
+      </div>
+
+    </div>
+
+    <p className="text-xs text-[#596995] text-center mt-3">
+      Explore {songOptions.length} documented surprise song titles.
+      Select a song to view its performance history.
+    </p>
+
+  </div>
+)}
+
+{/* Browse by Outfit */}
+{browseMode === "outfit" && !loading && !error && (
+  <div className="max-w-3xl mx-auto mb-6">
+
+    <div className="flex flex-col md:flex-row md:items-center gap-3">
+
+      <label
+        htmlFor="outfit-search"
+        className="text-sm font-medium text-[#8e3e3e] md:w-40"
+      >
+        Select an outfit:
+      </label>
+
+      <div className="w-full md:flex-1">
+        <Select
+          inputId="outfit-search"
+          options={outfitOptions}
+          value={null}
+          onChange={(option) => {
+            if (option) {
+              openOutfitHistory(option.outfit);
+            }
+          }}
+          placeholder="Search by outfit or era..."
+          noOptionsMessage={() => "No matching outfits"}
+          isSearchable
+          isLoading={loadingOutfits}
+          isDisabled={loadingOutfits}
+          styles={browseSelectStyles}
+        />
+      </div>
+
+    </div>
+
+    {!loadingOutfits && (
+      <p className="text-xs text-[#596995] text-center mt-3">
+        Explore {outfitOptions.length} documented outfit variations.
+        Select an outfit to view its wear history.
+      </p>
+    )}
+
+  </div>
+)}
+
+{/* Previous / Next Show Navigation */}
 {!loading && selectedShow && (
   <div className="flex items-center justify-between gap-2 mb-4">
 
