@@ -63,8 +63,9 @@ const closeButtonRef = useRef(null);
   };
 
   const openMenu = () => {
-    menuRef.current?.showModal();
-  };
+  menuRef.current?.showModal();
+  closeButtonRef.current?.focus();
+};
 
   const closeMenu = () => {
     menuRef.current?.close();
