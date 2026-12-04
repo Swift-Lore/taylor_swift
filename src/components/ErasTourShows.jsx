@@ -418,80 +418,99 @@ styles={{
 {/* Show detail card */}
       {!loading && selectedShow && (
         <div className="glass-soft card-soft rounded-xl bg-white/70 px-5 py-6 md:px-7 md:py-7 border border-[#f3d6d6] space-y-5">
-          <div className="border-b border-[#f5e3e3] pb-4">
-            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-              <div className="flex-1">
-                <h2 className="text-xl md:text-2xl font-serif text-[#8e3e3e] mb-2 leading-snug">
-                  {selectedShow.showDisplayName}
-                </h2>
-                <div className="text-sm md:text-base text-[#6b7db3] space-y-1">
-                  {selectedShow.date && (
-                    <p>
-                      <span className="font-semibold text-[#8e3e3e]">Date:</span>{" "}
-                      {formatDate(selectedShow.date)}
-                    </p>
-                  )}
-                  {selectedShow.venue && (
-                    <p>
-                      <span className="font-semibold text-[#8e3e3e]">
-                        Venue:
-                      </span>{" "}
-                      {selectedShow.venue}
-                    </p>
-                  )}
-                </div>
-              </div>
+          {/* Concert Heading */}
+<div className="text-center">
 
-              {/* Full Details button */}
-              <div className="flex-shrink-0">
-                <button
-                  onClick={() => {
-                    const baseUrl = window.location.origin;
-                    const url = `${baseUrl}/post_details?id=${selectedShow.id}`;
-                    window.open(url, "_blank");
-                  }}
-                  className="inline-flex items-center bg-[#b66b6b] text-white hover:bg-[#a55e5e] rounded-full px-5 py-2 font-semibold text-sm shadow transition-transform hover:-translate-y-0.5 whitespace-nowrap"
-                >
-                  <svg
-                    className="w-4 h-4 mr-2"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                    />
-                  </svg>
-                  Full Details
-                </button>
-              </div>
+  <h2
+    className="text-2xl md:text-3xl font-semibold text-[#3d3051] mb-2 leading-snug"
+    style={{ fontFamily: '"Newsreader", Georgia, serif' }}
+  >
+    {selectedShow.showDisplayName}
+  </h2>
+
+  <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-[#596995]">
+
+    {selectedShow.date && (
+      <span>{formatDate(selectedShow.date)}</span>
+    )}
+
+    {selectedShow.date && selectedShow.venue && (
+      <span aria-hidden="true">·</span>
+    )}
+
+    {selectedShow.venue && (
+      <span>{selectedShow.venue}</span>
+    )}
+
+  </div>
+
+</div>
+
+{/* Concert View Navigation */}
+<nav
+  aria-label="Concert views"
+  className="flex justify-center border-b border-[#c5cae9]"
+>
+  <Link
+    to={`/eras-tour-shows?id=${encodeURIComponent(selectedShow.id)}`}
+    aria-current="page"
+    className="px-4 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] border-[#b66b6b] text-[#8e3e3e] text-center"
+  >
+    Show &amp; Outfits
+  </Link>
+
+  <Link
+    to={`/post_details?id=${encodeURIComponent(selectedShow.id)}`}
+    className="px-4 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] border-transparent text-[#6b7db3] hover:text-[#3d3d6b] text-center transition-colors"
+  >
+    Event Coverage
+  </Link>
+</nav>
+
+          {/* Surprise Songs */}
+{(selectedShow.surprise1 || selectedShow.surprise2) && (
+  <section>
+
+    <h3 className="text-xs font-semibold uppercase tracking-[0.15em] text-[#8e3e3e] mb-3 text-center">
+      Surprise Songs
+    </h3>
+
+    <div
+      className={`grid gap-3 ${
+        selectedShow.surprise1 && selectedShow.surprise2
+          ? "grid-cols-2"
+          : "grid-cols-1"
+      }`}
+    >
+
+      {[
+        { label: "Song 1", value: selectedShow.surprise1 },
+        { label: "Song 2", value: selectedShow.surprise2 },
+      ]
+        .filter((song) => song.value)
+        .map((song) => (
+          <div
+            key={song.label}
+            className="bg-[#f8f4fa] border border-[#e3d5dd] rounded-xl p-3 md:p-4 text-center"
+          >
+            <div className="text-xl text-[#b66b6b] mb-1" aria-hidden="true">
+              ♫
             </div>
+
+            <p className="text-[10px] uppercase tracking-wider text-[#6b7db3] mb-1">
+              {song.label}
+            </p>
+
+            <p className="font-serif text-base md:text-xl font-semibold text-[#3d3d6b] whitespace-pre-line break-words">
+              {song.value}
+            </p>
           </div>
+        ))}
 
-          {(selectedShow.surprise1 || selectedShow.surprise2) && (
-            <div className="border-b border-[#f5e3e3] pb-4">
-              <h3 className="text-sm font-semibold tracking-wide uppercase text-[#8e3e3e] mb-2">
-                Surprise Songs
-              </h3>
-              <ul className="text-sm md:text-base text-[#4b5563] list-disc list-inside space-y-1">
-                {selectedShow.surprise1 && (
-                  <li>
-                    <span className="font-medium text-[#8e3e3e]">Song 1:</span>{" "}
-                    {selectedShow.surprise1}
-                  </li>
-                )}
-                {selectedShow.surprise2 && (
-                  <li>
-                    <span className="font-medium text-[#8e3e3e]">Song 2:</span>{" "}
-                    {selectedShow.surprise2}
-                  </li>
-                )}
-              </ul>
-            </div>
-          )}
+    </div>
+
+  </section>
+)}
 
           {selectedShow.notes && (
             <div className="border-b border-[#f5e3e3] pb-4">
