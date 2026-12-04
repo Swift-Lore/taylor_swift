@@ -384,7 +384,11 @@ export default function PostDetailBody() {
 
   // Populate sourceImages / nonImageLinks from event.SOURCES
   useEffect(() => {
-  if (!event || !event.SOURCES) return;
+  if (!event || !event.SOURCES) {
+  setSourceImages([]);
+  setNonImageLinks([]);
+  return;
+}
 
   const rawUrls = event.SOURCES.split(" || ").map((url) => url.trim());
 
