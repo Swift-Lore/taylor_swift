@@ -1369,6 +1369,21 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
   </div>
 )}
 
+{/* Mobile advertisement below date controls */}
+{import.meta.env.PROD &&
+  !isLoading &&
+  !isInitialLoad &&
+  allRecords.length > 0 &&
+  window.matchMedia("(max-width: 1023px)").matches && (
+    <div className="lg:hidden w-full flex justify-center my-3">
+      <AdSlot
+        variant="leaderboard"
+        maxWidthClass="max-w-full"
+        noOuterPadding={true}
+      />
+    </div>
+  )}
+
 {/* Mobile Timeline – only show when there are events */}
           {records.length > 0 && (
             <div className="md:hidden mt-1 px-3">
