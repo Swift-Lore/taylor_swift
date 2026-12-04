@@ -1231,7 +1231,7 @@ const CalendarModal = () => {
 }
 
   return (
-       <div className="bg-[#e6edf7] py-8 overflow-x-hidden">
+       <div className="bg-[#e6edf7] pt-5 md:pt-7 pb-8 overflow-x-hidden">
                {/* Archive Introduction */}
 <div className="max-w-6xl mx-auto px-4 mb-4">
   <div className="text-center">
