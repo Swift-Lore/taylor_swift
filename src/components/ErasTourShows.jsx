@@ -369,6 +369,100 @@ const openSongHistory = (songName) => {
   });
 };
 
+// Build a list of unique surprise songs
+const uniqueSongs = new Map();
+
+shows.forEach((show) => {
+  [show.surprise1, show.surprise2].forEach((performance) => {
+    splitSongs(performance).forEach((songName) => {
+      const key = normalizeSong(songName);
+
+      if (key && !uniqueSongs.has(key)) {
+        uniqueSongs.set(key, songName);
+      }
+    });
+  });
+});
+
+const songOptions = Array.from(uniqueSongs.entries())
+  .map(([key, name]) => ({
+    value: key,
+    label: name,
+    songName: name,
+  }))
+  .sort((a, b) =>
+    a.label.localeCompare(b.label, undefined, {
+      sensitivity: "base",
+    })
+  );
+
+// Build a searchable list of outfits
+const outfitOptions = outfits
+  .filter(
+    (outfit) =>
+      outfit.name &&
+      Array.isArray(outfit.showIds) &&
+      outfit.showIds.length > 0
+  )
+  .map((outfit) => ({
+    value: outfit.id,
+    label: outfit.eraSection
+      ? `${outfit.eraSection} — ${outfit.name}`
+      : outfit.name,
+    outfit,
+  }))
+  .sort((a, b) =>
+    a.label.localeCompare(b.label, undefined, {
+      sensitivity: "base",
+    })
+  );
+
+// Shared dropdown styling
+const browseSelectStyles = {
+  control: (base, state) => ({
+    ...base,
+    borderRadius: "24px",
+    borderColor: "#8a9ac7",
+    boxShadow: state.isFocused
+      ? "0 0 0 2px rgba(138,154,199,0.2)"
+      : "none",
+    fontSize: "16px",
+    minHeight: "42px",
+    paddingLeft: "6px",
+    "&:hover": {
+      borderColor: "#6b7db3",
+    },
+  }),
+
+  singleValue: (base) => ({
+    ...base,
+    color: "#3d3d6b",
+  }),
+
+  placeholder: (base) => ({
+    ...base,
+    color: "#929bb2",
+  }),
+
+  menu: (base) => ({
+    ...base,
+    borderRadius: "12px",
+    overflow: "hidden",
+    zIndex: 30,
+  }),
+
+  option: (base, state) => ({
+    ...base,
+    fontSize: "14px",
+    color: state.isSelected ? "#ffffff" : "#3d3d6b",
+    backgroundColor: state.isSelected
+      ? "#8a9ac7"
+      : state.isFocused
+      ? "#eef0fb"
+      : "#ffffff",
+  }),
+};
+
 // Outfits linked to the selected show
   const outfitsForSelectedShow = selectedShow
     ? outfits.filter(
