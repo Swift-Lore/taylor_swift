@@ -528,12 +528,6 @@ export default function WeddingPage() {
   </button>
 </div>
 
-        {/* Card / Compact view toggle — only relevant on Guest List */}
-        {activeTab === "guests" && !loading && (
-          <div className="flex justify-center gap-1.5 mb-6">
-            <button
-              onClick={() => setViewMode("card")}
-
         {loading ? (
           <div className="flex flex-col gap-3">
             {[...Array(6)].map((_, i) => (
