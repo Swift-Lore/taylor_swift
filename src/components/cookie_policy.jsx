@@ -148,7 +148,12 @@ export default function CookiePolicyPage() {
             </p>
             <div className="bg-[#eef0fb] rounded-lg p-4 text-center">
               <p className="text-[#3d3d6b] font-medium">
-                📧 <strong>info@Swift Lore (swift-lore.com)</strong>
+                <a
+  href="mailto:info@swift-lore.com"
+  className="font-semibold underline hover:text-[#8e3e3e]"
+>
+  info@swift-lore.com
+</a>
               </p>
             </div>
           </div>
