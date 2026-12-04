@@ -1418,7 +1418,7 @@ onClick={() => {
           <div className="relative">
             <input
               type="text"
-              placeholder="End Date (MM/DD/YYYY)"
+              placeholder="End (MM/DD/YYYY)"
               className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-2 md:px-4 py-1.5 text-xs sm:text-sm w-full min-w-0 md:w-auto md:min-w-[170px]"
               value={endDateInput}
               onChange={(e) => handleEndDateChange(e.target.value)}
