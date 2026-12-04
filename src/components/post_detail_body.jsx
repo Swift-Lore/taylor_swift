@@ -596,8 +596,13 @@ useEffect(() => {
 
   // Derived flags
 const isErasTourShow =
-  event["Eras Show #"] != null &&
-  String(event["Eras Show #"]).trim() !== "";
+  (
+    event["Eras Show #"] != null &&
+    String(event["Eras Show #"]).trim() !== ""
+  ) ||
+  /^The Eras Tour:.*\bNight\s+\d+\b/i.test(
+    event.EVENT || ""
+  );
 
 const hasVideos = !!event.YOUTUBE;
   const hasNotes = !!event.NOTES && event.NOTES.trim() !== "";
