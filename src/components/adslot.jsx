@@ -104,7 +104,14 @@ export default function AdSlot({
           key={`${variant}-${config.slot}-${pathname}`}
           ref={insRef}
           className="adsbygoogle"
-          style={{ display: "block", width: "100%" }}
+          style={{
+  display: "block",
+  width: "100%",
+  ...(isMobile && variant === "leaderboard"
+    ? { height: "100px" }
+    : {}),
+}}
+data-full-width-responsive="false"
           data-ad-client={AD_CLIENT}
           data-ad-slot={config.slot}
         />
