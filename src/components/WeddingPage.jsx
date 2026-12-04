@@ -470,61 +470,63 @@ export default function WeddingPage() {
   }, [guestRecords]);
 
   return (
-    <div className="bg-[#e6edf7] py-8 md:py-12 min-h-screen">
+    <div className="bg-[#e6edf7] pt-5 md:pt-7 pb-8 min-h-screen">
       <div className="max-w-6xl mx-auto px-4">
-        <h1 className="text-2xl md:text-3xl font-serif text-[#8e3e3e] text-center mb-6">
-          T&amp;T&apos;s Wedding
-        </h1>
+            {/* Wedding Introduction */}
+<header className="text-center mb-5">
 
-        {/* Tab toggle */}
-        <div className="flex justify-center gap-2 mb-6">
-          <button
-            onClick={() => switchTab("guests")}
-            className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
-              activeTab === "guests"
-                ? "bg-[#8a9ac7] text-white"
-                : "bg-white text-[#6b7db3] border border-[#c5cae9]"
-            }`}
-          >
-            Guest List
-          </button>
-          <button
-            onClick={() => switchTab("details")}
-            className={`px-5 py-2 rounded-full text-sm font-medium transition-colors ${
-              activeTab === "details"
-                ? "bg-[#b66b6b] text-white"
-                : "bg-white text-[#6b7db3] border border-[#c5cae9]"
-            }`}
-          >
-            Wedding Details
-          </button>
-        </div>
+  <p className="text-[10px] md:text-xs uppercase tracking-[0.25em] font-medium text-[#b66b6b] mb-2">
+    ♡ It&apos;s a love story ♡
+  </p>
 
-        {/* Card / Compact view toggle — only relevant on Guest List */}
-        {activeTab === "guests" && !loading && (
-          <div className="flex justify-center gap-1.5 mb-6">
-            <button
-              onClick={() => setViewMode("card")}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                viewMode === "card"
-                  ? "bg-[#3d3d6b] text-white"
-                  : "bg-white text-[#6b7db3] border border-[#c5cae9]"
-              }`}
-            >
-              Card View
-            </button>
-            <button
-              onClick={() => setViewMode("compact")}
-              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                viewMode === "compact"
-                  ? "bg-[#3d3d6b] text-white"
-                  : "bg-white text-[#6b7db3] border border-[#c5cae9]"
-              }`}
-            >
-              Compact View
-            </button>
-          </div>
-        )}
+  <h1 className="font-serif text-[28px] md:text-[42px] font-bold leading-tight text-[#3d3d6b]">
+    Taylor &amp; Travis&apos;s Wedding
+  </h1>
+
+  <div
+    className="flex items-center justify-center gap-3 my-3"
+    aria-hidden="true"
+  >
+    <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+    <span className="text-[#b66b6b] text-base">♡</span>
+    <span className="w-16 md:w-24 h-px bg-[#b66b6b]/50" />
+  </div>
+
+  <p className="text-[#596995] text-sm md:text-base leading-relaxed max-w-2xl mx-auto">
+    Explore the guest list, special moments and details from
+    Taylor and Travis&apos;s wedding.
+  </p>
+
+</header>
+
+{/* Main wedding navigation */}
+<div className="flex justify-center border-b border-[#c5cae9] mb-5">
+  <button
+    type="button"
+    onClick={() => switchTab("guests")}
+    aria-pressed={activeTab === "guests"}
+    className={`px-5 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] transition-colors ${
+      activeTab === "guests"
+        ? "border-[#b66b6b] text-[#8e3e3e]"
+        : "border-transparent text-[#6b7db3] hover:text-[#3d3d6b]"
+    }`}
+  >
+    Guest List
+  </button>
+
+  <button
+    type="button"
+    onClick={() => switchTab("details")}
+    aria-pressed={activeTab === "details"}
+    className={`px-5 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] transition-colors ${
+      activeTab === "details"
+        ? "border-[#b66b6b] text-[#8e3e3e]"
+        : "border-transparent text-[#6b7db3] hover:text-[#3d3d6b]"
+    }`}
+  >
+    Wedding Details
+  </button>
+</div>
 
         {loading ? (
           <div className="flex flex-col gap-3">
@@ -543,19 +545,19 @@ export default function WeddingPage() {
                 hiding ever happens. */}
             <div className={activeTab === "guests" ? "" : "hidden"}>
               {/* Search + guest type dropdown filter */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
                 <input
                   type="text"
                   placeholder="Search guest name..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full sm:w-56 rounded-full py-1.5 px-4 text-sm bg-white text-[#3d3d6b] border border-[#6b7db3] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#fbb1c3]"
+                  className="w-full sm:flex-1 min-w-0 rounded-full py-2 px-4 text-base md:text-sm bg-white text-[#3d3d6b] border border-[#6b7db3] shadow-sm focus:outline-none focus:ring-2 focus:ring-[#fbb1c3]"
                 />
 
-                <div className="relative" ref={dropdownRef}>
+                <div className="relative w-full sm:w-auto" ref={dropdownRef}>
                   <button
                     onClick={() => setShowTypeDropdown((s) => !s)}
-                    className="flex items-center justify-between gap-2 bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[220px]"
+                    className="flex items-center justify-between gap-2 bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-2 text-sm w-full sm:w-auto sm:min-w-[220px]"
                   >
                     <span>
                       {activeGuestTypes.length > 0
@@ -619,10 +621,43 @@ export default function WeddingPage() {
                 )}
               </div>
 
-              {/* Result count */}
-              <p className="text-center text-xs text-[#6b7db3] mb-4">
-                Showing {filteredGuests.length} of {guestRecords.length} guests
-              </p>
+              {/* Result count and view controls */}
+<div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+
+  <p className="text-xs text-[#596995]">
+    Showing {filteredGuests.length} of {guestRecords.length} guests
+  </p>
+
+  <div className="inline-flex items-center gap-1 rounded-full bg-white border border-[#c5cae9] p-1">
+
+    <button
+      type="button"
+      onClick={() => setViewMode("card")}
+      aria-pressed={viewMode === "card"}
+      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+        viewMode === "card"
+          ? "bg-[#3d3d6b] text-white"
+          : "text-[#6b7db3] hover:bg-[#eef0fb]"
+      }`}
+    >
+      Cards
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setViewMode("compact")}
+      aria-pressed={viewMode === "compact"}
+      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+        viewMode === "compact"
+          ? "bg-[#3d3d6b] text-white"
+          : "text-[#6b7db3] hover:bg-[#eef0fb]"
+      }`}
+    >
+      Compact
+    </button>
+
+  </div>
+</div>
 
               {/* Guest list — Card view (grid) or Compact view (stacked rows) */}
               {filteredGuests.length > 0 ? (

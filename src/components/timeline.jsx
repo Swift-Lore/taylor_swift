@@ -1100,7 +1100,7 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
 
           {/* Desktop top advertisement */}
 {import.meta.env.PROD && (
-  <div className="hidden lg:flex w-full justify-center mb-2 min-h-[90px]">
+  <div className="swift-lore-ad-wrapper hidden lg:flex w-full justify-center mb-2 min-h-[90px]">
     {!isLoading &&
       !isInitialLoad &&
       allRecords.length > 0 &&
@@ -1375,7 +1375,7 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
   !isInitialLoad &&
   allRecords.length > 0 &&
   window.matchMedia("(max-width: 1023px)").matches && (
-    <div className="lg:hidden w-full flex justify-center my-3">
+    <div className="swift-lore-ad-wrapper lg:hidden w-full flex justify-center my-3">
       <AdSlot
         variant="leaderboard"
         maxWidthClass="max-w-full"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import "./post_detail_body.css";
 import AdSlot from "./adslot";
@@ -384,7 +384,11 @@ export default function PostDetailBody() {
 
   // Populate sourceImages / nonImageLinks from event.SOURCES
   useEffect(() => {
-  if (!event || !event.SOURCES) return;
+  if (!event || !event.SOURCES) {
+  setSourceImages([]);
+  setNonImageLinks([]);
+  return;
+}
 
   const rawUrls = event.SOURCES.split(" || ").map((url) => url.trim());
 
@@ -591,7 +595,16 @@ useEffect(() => {
   }
 
   // Derived flags
-  const hasVideos = !!event.YOUTUBE;
+const isErasTourShow =
+  (
+    event["Eras Show #"] != null &&
+    String(event["Eras Show #"]).trim() !== ""
+  ) ||
+  /^The Eras Tour:.*\bNight\s+\d+\b/i.test(
+    event.EVENT || ""
+  );
+
+const hasVideos = !!event.YOUTUBE;
   const hasNotes = !!event.NOTES && event.NOTES.trim() !== "";
   const hasSources = nonImageLinks.length > 0 || sourceImages.length > 0;
   const instagramUrls = event?.INSTAGRAM
@@ -645,7 +658,39 @@ const twitterUrls = event?.TWITTER
     </div>
   )}
 
-  {/* Nearby Events */}
+  {/* Eras Tour Concert View Navigation */}
+{isErasTourShow && postId && (
+  <div className="mt-5 mb-2">
+
+    <nav
+      aria-label="Concert views"
+      className="flex justify-start border-b border-[#c5cae9]"
+    >
+      <Link
+        to={`/eras-tour-shows?id=${encodeURIComponent(postId)}`}
+        className="px-4 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] border-transparent text-[#6b7db3] hover:text-[#3d3d6b] text-center transition-colors"
+      >
+        Show &amp; Outfits
+      </Link>
+
+      <Link
+        to={`/post_details?id=${encodeURIComponent(postId)}`}
+        aria-current="page"
+        className="px-4 md:px-8 py-3 text-sm md:text-base font-semibold border-b-[3px] border-[#b66b6b] text-[#8e3e3e] text-center"
+      >
+        Event Coverage
+      </Link>
+    </nav>
+
+    <p className="text-xs text-[#596995] mt-2">
+      Explore the outfits and surprise songs from this show, or browse
+      its historical notes, social media posts and sources below.
+    </p>
+
+  </div>
+)}
+
+{/* Nearby Events */}
 {event?.DATE && (
   <NearbyEvents
     key={postId}
@@ -666,7 +711,29 @@ const twitterUrls = event?.TWITTER
         )}
       </section>
 
-      {/* NOTES + SOURCES */}
+      {isErasTourShow && (
+  <section className="max-w-6xl mx-auto px-4 mb-5">
+
+    <p className="text-[10px] md:text-xs uppercase tracking-[0.2em] text-[#6b7db3] mb-1">
+      ✦ From the archive ✦
+    </p>
+
+    <h2
+      className="text-2xl md:text-3xl font-semibold text-[#3d3051]"
+      style={{ fontFamily: '"Newsreader", Georgia, serif' }}
+    >
+      From This Night
+    </h2>
+
+    <p className="text-sm text-[#596995] mt-1">
+      Historical notes, posts, photographs, videos and coverage
+      associated with this concert.
+    </p>
+
+  </section>
+)}
+
+{/* NOTES + SOURCES */}
       {(hasNotes || hasSources) && (
         <section className="max-w-6xl mx-auto px-4 mb-10">
           {hasNotes && (

@@ -87,9 +87,9 @@ export default function AdSlot({
 
   return (
     <div
-      className={`${maxWidthClass} mx-auto ${
-        noOuterPadding ? "" : "px-4"
-      } ${className}`}
+      className={`swift-lore-ad-slot ${maxWidthClass} mx-auto ${
+  noOuterPadding ? "" : "px-4"
+} ${className}`}
     >
       <div
         className="mx-auto"
