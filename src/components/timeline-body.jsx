@@ -1426,7 +1426,7 @@ onClick={() => {
           </div>
 
                     {/* Month/Day */}
-<div className="relative">
+<div className="relative col-start-2 row-start-4 md:col-auto md:row-auto">
   <input
     type="text"
     placeholder="Month/Day (MM/DD)"
@@ -1437,7 +1437,7 @@ onClick={() => {
 </div>
 
 {/* Standalone Calendar Button */}
-<div className="relative">
+<div className="relative col-start-1 row-start-4 md:col-auto md:row-auto">
   <button
     onClick={() => setShowCalendar(true)}
     className="flex items-center justify-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-4 py-1.5 text-xs sm:text-sm w-full md:w-auto hover:bg-[#f8d7da] transition-colors"
