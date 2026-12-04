@@ -34,7 +34,7 @@ export default function AdSlot({
     variant === "rectangle"
       ? { slot: SLOTS.rectangle, maxWidth: 300, minHeight: 250 }
       : isMobile
-      ? { slot: SLOTS.leaderboard, maxWidth: 320, minHeight: 100 }
+      ? { slot: SLOTS.leaderboard, maxWidth: 320, minHeight: 50 }
       : { slot: SLOTS.leaderboard, maxWidth: 728, minHeight: 90 };
 
   useEffect(() => {
