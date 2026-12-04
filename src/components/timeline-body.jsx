@@ -1430,7 +1430,7 @@ onClick={() => {
   <input
     type="text"
     placeholder="Month/Day (MM/DD)"
-    className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-4 py-1.5 text-sm min-w-[150px]"
+    className="bg-white text-[#6b7db3] border border-[#6b7db3] rounded-full px-2 md:px-4 py-1.5 text-xs sm:text-sm w-full min-w-0 md:w-auto md:min-w-[150px]"
     value={monthDay}
     onChange={(e) => handleMonthDayChange(e.target.value)}
   />
