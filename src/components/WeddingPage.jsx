@@ -472,13 +472,6 @@ export default function WeddingPage() {
   return (
     <div className="bg-[#e6edf7] pt-5 md:pt-7 pb-8 min-h-screen">
       <div className="max-w-6xl mx-auto px-4">
-        <h1 className="text-2xl md:text-3xl font-serif text-[#8e3e3e] text-center mb-6">
-          T&amp;T&apos;s Wedding
-        </h1>
-
-        {/* Tab toggle */}
-        <div className="flex justify-center gap-2 mb-6">
-          <button
             {/* Wedding Introduction */}
 <header className="text-center mb-5">
 
