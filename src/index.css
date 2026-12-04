@@ -172,3 +172,20 @@ h6 {
     filter: saturate(1.6) contrast(1.2) brightness(0.93);
   }
 }
+/* Collapse unfilled AdSense advertisements */
+ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
+
+.swift-lore-ad-slot:has(
+  ins.adsbygoogle[data-ad-status="unfilled"]
+) {
+  display: none !important;
+}
+
+/* Remove surrounding spacing for unfilled ads */
+.swift-lore-ad-wrapper:has(
+  ins.adsbygoogle[data-ad-status="unfilled"]
+) {
+  display: none !important;
+}
