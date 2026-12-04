@@ -185,8 +185,9 @@ const closeButtonRef = useRef(null);
     alt="Swift Lore home"
     className="w-[160px] h-auto object-contain"
     style={{
-      filter: "saturate(1.5) contrast(1.15) brightness(0.95) drop-shadow(0 1px 2px rgba(61, 61, 107, 0.25))",
-    }}
+  opacity: 1,
+  filter: "saturate(2) brightness(0.78) drop-shadow(0 1px 2px rgba(61, 61, 107, 0.35))",
+}}
   />
 </Link>
 
