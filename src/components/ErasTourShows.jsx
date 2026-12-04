@@ -328,8 +328,48 @@ export default function ErasTourShows() {
                   showOptions.find((o) => o.value === selectedShowId) || null
                 }
                 onChange={handleSelectChange}
-                placeholder="Type to search (e.g., London, Paris, etc.)"
-                isSearchable
+                placeholder="Search by city or show..."
+isSearchable
+styles={{
+  control: (base, state) => ({
+    ...base,
+    borderRadius: "24px",
+    borderColor: "#8a9ac7",
+    boxShadow: state.isFocused
+      ? "0 0 0 2px rgba(138,154,199,0.2)"
+      : "none",
+    fontSize: "16px",
+    minHeight: "40px",
+    paddingLeft: "6px",
+    "&:hover": {
+      borderColor: "#6b7db3",
+    },
+  }),
+  singleValue: (base) => ({
+    ...base,
+    color: "#3d3d6b",
+  }),
+  placeholder: (base) => ({
+    ...base,
+    color: "#929bb2",
+  }),
+  menu: (base) => ({
+    ...base,
+    borderRadius: "12px",
+    overflow: "hidden",
+    zIndex: 30,
+  }),
+  option: (base, state) => ({
+    ...base,
+    fontSize: "14px",
+    color: state.isSelected ? "#ffffff" : "#3d3d6b",
+    backgroundColor: state.isSelected
+      ? "#8a9ac7"
+      : state.isFocused
+      ? "#eef0fb"
+      : "#ffffff",
+  }),
+}}
               />
             </div>
           </div>
