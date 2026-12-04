@@ -324,7 +324,7 @@ const handleSelectChange = (selectedOption) => {
 
       {/* Show selector */}
       {!loading && !error && shows.length > 0 && (
-        <div className="mb-8">
+        <div className="mb-4">
           <div className="flex flex-col md:flex-row md:items-center gap-3">
             <label className="text-sm font-medium text-[#8e3e3e] md:w-40">
               Select a show:
