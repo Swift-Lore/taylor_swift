@@ -175,13 +175,20 @@ const closeButtonRef = useRef(null);
           {/* Drawer header */}
           <div className="flex items-center justify-between mb-6">
 
-            <Link to="/" onClick={closeMenu}>
-              <img
-                src="/images/swift_lore.png"
-                alt="Swift Lore home"
-                className="w-[160px] h-auto object-contain"
-              />
-            </Link>
+            <Link
+  to="/"
+  onClick={closeMenu}
+  className="rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#9fa8f5]"
+>
+  <img
+    src="/images/swift_lore.png"
+    alt="Swift Lore home"
+    className="w-[160px] h-auto object-contain"
+    style={{
+      filter: "saturate(1.5) contrast(1.15) brightness(0.95) drop-shadow(0 1px 2px rgba(61, 61, 107, 0.25))",
+    }}
+  />
+</Link>
 
             <button
   ref={closeButtonRef}
