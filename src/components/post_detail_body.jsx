@@ -615,12 +615,14 @@ const hasVideos = !!event.YOUTUBE;
   : [];
 
 const twitterUrls = event?.TWITTER
-  ? event.TWITTER.split(" || ")
-      .map((url) => url.trim())
-      .filter((trimmedUrl) => {
-        const cleanUrl = trimmedUrl.replace("x.com", "twitter.com");
-        return /^https:\/\/twitter\.com\/[^/]+\/status\/\d+/.test(cleanUrl);
-      })
+  ? sortPrioritySocialPosts(
+      event.TWITTER.split(" || ")
+        .map((url) => url.trim())
+        .filter((trimmedUrl) => {
+          const cleanUrl = trimmedUrl.replace("x.com", "twitter.com");
+          return /^https:\/\/twitter\.com\/[^/]+\/status\/\d+/.test(cleanUrl);
+        })
+    )
   : [];
 
   // ---- MAIN RENDER ----
