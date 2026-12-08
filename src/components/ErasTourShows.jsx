@@ -929,7 +929,7 @@ styles={{
                 Notes
               </h3>
               <p className="text-sm md:text-base text-[#4b5563] whitespace-pre-line leading-relaxed">
-                {selectedShow.notes}
+                <FormattedText text={selectedShow.notes} />
               </p>
             </div>
           )}
