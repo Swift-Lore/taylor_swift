@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { stripTextFormatting } from "../components/FormattedText";
 
 const SITE_URL = "https://www.swift-lore.com";
 const DEFAULT_IMAGE = `${SITE_URL}/images/swift_lore.png`;
