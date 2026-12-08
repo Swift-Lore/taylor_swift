@@ -279,6 +279,9 @@ export const KNOWN_BROKEN_INSTAGRAM_SHORTCODES = [
  "DgdKLU7MDZP",
 "DgdIGN0BftT",
 "DgdMcUFBrGf",
+  "Dgn5btaxqZl",
+"Dgn4sQ7Bxiv",
+"DgoJFsDhPeE",
 ];
 
 // X/Twitter accounts currently suspended. Add a handle here (lowercase,
