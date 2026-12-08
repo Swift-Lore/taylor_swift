@@ -223,7 +223,7 @@ export default function SearchResults() {
                     {record?.fields?.IMAGE?.[0]?.url && (
                       <img
                         src={record.fields.IMAGE[0].url}
-                        alt={record.fields.EVENT || 'Event image'}
+                        alt={stripTextFormatting(record.fields.EVENT || 'Event image')}
                         className="w-full h-full object-cover object-[center_30%] rounded-[3%]"
                       />
                     )}
