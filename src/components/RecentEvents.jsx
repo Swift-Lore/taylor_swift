@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 import axios from "axios"
+import FormattedText from "./FormattedText";
 
 // Share requests between desktop and mobile.
 // Reuse successful responses for 60 seconds.
