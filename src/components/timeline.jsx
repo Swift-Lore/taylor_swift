@@ -911,7 +911,7 @@ onContextMenu={() => {
               }`}
             >
               <h3 className="text-[#8e3e3e] font-bold text-sm md:text-base leading-relaxed text-center">
-                {record?.fields?.EVENT || "Event description unavailable"}
+                <FormattedText text={record?.fields?.EVENT || "Event description unavailable"} />
               </h3>
 
               {record?.fields?.NOTES && (
