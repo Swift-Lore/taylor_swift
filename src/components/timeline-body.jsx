@@ -943,7 +943,7 @@ const resetPagination = () => {
             {/* title */}
             <div className="px-3 pt-1 pb-2">
               <h3 className="text-[#8e3e3e] font-bold text-sm text-center line-clamp-2">
-                {post.title}
+                <FormattedText text={post.title} />
               </h3>
             </div>
 
