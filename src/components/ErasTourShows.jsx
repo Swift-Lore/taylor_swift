@@ -388,7 +388,7 @@ useEffect(() => {
 // Options for react-select
   const showOptions = shows.map((show) => ({
     value: show.id,
-    label: show.showDisplayName,
+    label: stripTextFormatting(show.showDisplayName),
   }));
 
   // Update the URL when a different concert is selected
