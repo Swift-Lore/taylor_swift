@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import axios from "axios";
 import { LinkPreview, getPlatform } from "./LinkEmbeds";
+import FormattedText from "./FormattedText";
 
 /* ------------------------------------------------------------------ */
 /*  CONFIG — update these two if your base/table ever changes          */
