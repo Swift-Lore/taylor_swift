@@ -69,8 +69,11 @@ export function getRouteMetadata(pathname, search) {
 }
 
 export function setEventMetadata(event, id) {
-  const title = String(event.EVENT || "Taylor Swift Event").trim();
-  const notes = typeof event.NOTES === "string" ? event.NOTES : "";
+  const title = stripTextFormatting(
+  event.EVENT || "Taylor Swift Event"
+).trim();
+
+const notes = stripTextFormatting(event.NOTES);
   const parsedDate = event.DATE ? new Date(event.DATE) : null;
   const date = event["Display Date"]?.trim()   ? event["Display Date"].trim()   : parsedDate && !Number.isNaN(parsedDate.getTime())
     ? parsedDate.toLocaleDateString("en-US", {
