@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import axios from "axios"
 import { Button } from "./ui/Button"
+import FormattedText, { stripTextFormatting } from "./FormattedText";
 
 // Helper: format Airtable date in UTC so it doesn't shift a day
 const formatAirtableDate = (isoDate) => {
