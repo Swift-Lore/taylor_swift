@@ -99,7 +99,7 @@ const notes = stripTextFormatting(event.NOTES);
 export function setErasShowMetadata(show) {
   if (!show?.id) return;
 
-  const title = String(
+  const title = stripTextFormatting(
     show.showDisplayName || show.event || "The Eras Tour"
   ).trim();
 
