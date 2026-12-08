@@ -79,7 +79,7 @@ const GuestCard = ({ record }) => {
       )}
 
       {f["NOTES"] && (
-        <p className="text-sm text-[#6b7280] leading-relaxed whitespace-pre-line">{f["NOTES"]}</p>
+        <p className="text-sm text-[#6b7280] leading-relaxed whitespace-pre-line"><FormattedText text={f["NOTES"]} /></p>
       )}
       {f["CAPTION(S)"] && (
         <p className="text-sm italic text-[#3d3d6b] leading-relaxed border-l-2 border-[#c5cae9] pl-3 whitespace-pre-line">
@@ -170,7 +170,7 @@ const GuestRow = ({ record }) => {
           )}
           {f["NOTES"] && (
             <p className="text-sm text-[#6b7280] leading-relaxed whitespace-pre-line">
-              {f["NOTES"]}
+              <FormattedText text={f["NOTES"]} />
             </p>
           )}
           {f["CAPTION(S)"] && (
