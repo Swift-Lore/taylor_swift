@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 import axios from "axios"
+import FormattedText from "./FormattedText";
 
 // Share requests between desktop and mobile.
 // Reuse successful responses for 60 seconds.
@@ -282,7 +283,7 @@ pageSize: 4,
                         {days}d ago
                       </span>
                     </div>
-                    <p className="text-[#3d3d6b] text-xs mt-1 line-clamp-1">{record.fields?.EVENT}</p>
+                    <p className="text-[#3d3d6b] text-xs mt-1 line-clamp-1"><FormattedText text={record.fields?.EVENT} /></p>
                     <p className="text-[#8a9ac7] text-[10px] mt-0.5">
                       {record.fields?.["Display Date"]?.trim() ||   formatDate(record.fields?.DATE)}
                     </p>
@@ -359,7 +360,7 @@ pageSize: 4,
                         {days}d ago
                       </span>
                     </div>
-                    <p className="text-[#3d3d6b] text-xs mt-1 line-clamp-1">{record.fields?.EVENT}</p>
+                    <p className="text-[#3d3d6b] text-xs mt-1 line-clamp-1"><FormattedText text={record.fields?.EVENT} /></p>
                     <p className="text-[#8a9ac7] text-[10px] mt-0.5">
                       {record.fields?.["Display Date"]?.trim() ||   formatDate(record.fields?.DATE)}
                     </p>

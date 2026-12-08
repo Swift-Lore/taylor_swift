@@ -8,6 +8,13 @@ function escapeHtml(value = '') {
   })[character]);
 }
 
+function stripTextFormatting(text) {
+  return String(text ?? "").replace(
+    /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g,
+    (_, bold, italic) => bold ?? italic
+  );
+}
+
 function safeWebUrl(value) {
   try {
     const url = new URL(value);
@@ -48,8 +55,11 @@ export default async function handler(req, res) {
     const data = await response.json();
     if (!data.fields || !data.id) return errorPage(503, 'Event temporarily unavailable');
     const event = data.fields;
-    const title = String(event.EVENT || 'Taylor Swift Event').trim();
-    const notes = typeof event.NOTES === 'string' ? event.NOTES : '';
+    const title = stripTextFormatting(
+  event.EVENT || 'Taylor Swift Event'
+).trim();
+
+const notes = stripTextFormatting(event.NOTES);
     const parsedDate = event.DATE ? new Date(event.DATE) : null;
     const date = event["Display Date"]?.trim()   ? event["Display Date"].trim()   : parsedDate && !Number.isNaN(parsedDate.getTime())
       ? parsedDate.toLocaleDateString('en-US', {

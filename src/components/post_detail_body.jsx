@@ -5,6 +5,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import "./post_detail_body.css";
 import AdSlot from "./adslot";
+import FormattedText from "./FormattedText";
 import { setEventMetadata } from "../lib/pageMetadata";
 import {
   isLikelyImage,
@@ -175,7 +176,7 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
         )}
 
         <p className="text-[#3d3051] font-semibold text-sm leading-relaxed">
-          {record.fields?.EVENT || "Untitled Event"}
+          <FormattedText text={record.fields?.EVENT || "Untitled Event"} />
         </p>
 
         {record.fields?.KEYWORDS?.length > 0 && (
@@ -427,13 +428,13 @@ export default function PostDetailBody() {
   };
 
   const formatNotes = (notes) => {
-    if (!notes) return null;
-    return notes.split("\n\n").map((paragraph, index) => (
-      <p key={index} className="mb-2 whitespace-pre-line">
-        {paragraph}
-      </p>
-    ));
-  };
+  if (!notes) return null;
+  return notes.split("\n\n").map((paragraph, index) => (
+    <p key={index} className="mb-2 whitespace-pre-line">
+      <FormattedText text={paragraph} />
+    </p>
+  ));
+};
 
   // Keyboard navigation for modal
   useEffect(() => {
@@ -642,7 +643,7 @@ const twitterUrls = event?.TWITTER
       className="text-[29px] sm:text-4xl lg:text-[42px] font-semibold text-[#3d3051] leading-[1.22] tracking-[-0.025em] max-w-5xl"
       style={{ fontFamily: '"Newsreader", Georgia, serif' }}
     >
-      {event.EVENT}
+      <FormattedText text={event.EVENT} />
     </h1>
   )}
 

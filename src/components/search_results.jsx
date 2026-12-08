@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import axios from "axios"
 import { Button } from "./ui/Button"
+import FormattedText, { stripTextFormatting } from "./FormattedText";
 
 // Helper: format Airtable date in UTC so it doesn't shift a day
 const formatAirtableDate = (isoDate) => {
@@ -213,7 +214,7 @@ export default function SearchResults() {
                   {/* Title */}
                   <div className="px-4 pt-6 pb-2 mt-2 mb-2">
                     <h3 className="text-[#b91c1c] font-medium text-sm text-center line-clamp-2">
-                      {record?.fields?.EVENT || 'Untitled Event'}
+                      <FormattedText text={record?.fields?.EVENT || 'Untitled Event'} />
                     </h3>
                   </div>
 
@@ -222,7 +223,7 @@ export default function SearchResults() {
                     {record?.fields?.IMAGE?.[0]?.url && (
                       <img
                         src={record.fields.IMAGE[0].url}
-                        alt={record.fields.EVENT || 'Event image'}
+                        alt={stripTextFormatting(record.fields.EVENT || 'Event image')}
                         className="w-full h-full object-cover object-[center_30%] rounded-[3%]"
                       />
                     )}
@@ -233,7 +234,7 @@ export default function SearchResults() {
                   {/* Notes */}
                   {record?.fields?.NOTES && (
                     <p className="text-[#6b7db3] text-xs mb-2 line-clamp-2">
-                      {record.fields.NOTES}
+                      <FormattedText text={record.fields.NOTES} />
                     </p>
                   )}
 

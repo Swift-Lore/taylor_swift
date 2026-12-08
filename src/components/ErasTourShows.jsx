@@ -3,6 +3,7 @@ import Select from "react-select";
 import { Link, useSearchParams } from "react-router-dom";
 import AdSlot from "./adslot";
 import { setErasShowMetadata } from "../lib/pageMetadata";
+import FormattedText, { stripTextFormatting } from "./FormattedText";
 
 const SERVER_EVENTS_ENDPOINT = import.meta.env.VITE_EVENTS_ENDPOINT || "";
 
@@ -387,7 +388,7 @@ useEffect(() => {
 // Options for react-select
   const showOptions = shows.map((show) => ({
     value: show.id,
-    label: show.showDisplayName,
+    label: stripTextFormatting(show.showDisplayName),
   }));
 
   // Update the URL when a different concert is selected
@@ -928,7 +929,7 @@ styles={{
                 Notes
               </h3>
               <p className="text-sm md:text-base text-[#4b5563] whitespace-pre-line leading-relaxed">
-                {selectedShow.notes}
+                <FormattedText text={selectedShow.notes} />
               </p>
             </div>
           )}
@@ -1144,7 +1145,7 @@ styles={{
                   </p>
 
                   <h3 className="text-sm font-semibold text-[#3d3d6b] leading-relaxed">
-                    {show.showDisplayName}
+                    <FormattedText text={show.showDisplayName} />
                   </h3>
 
                   {show.venue && (

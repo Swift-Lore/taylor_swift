@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock } from "lucide-re
 import { Button } from "./ui/Button"
 import AdSlot from "./adslot"
 import DateCalculatorModal from "./DateCalculatorModal"
+import FormattedText, { stripTextFormatting } from "./FormattedText";
 
 // helper: convert "MM/DD/YYYY" -> "YYYY-MM-DD" for Airtable
 const parseMMDDYYYYToISO = (value) => {
@@ -942,7 +943,7 @@ const resetPagination = () => {
             {/* title */}
             <div className="px-3 pt-1 pb-2">
               <h3 className="text-[#8e3e3e] font-bold text-sm text-center line-clamp-2">
-                {post.title}
+                <FormattedText text={post.title} />
               </h3>
             </div>
 
@@ -951,7 +952,7 @@ const resetPagination = () => {
               <div className="w-[90%] aspect-[4/3] mx-auto mb-2 rounded-[3%] overflow-hidden flex items-center justify-center">
                 <img
                   src={post.image}
-                  alt={post.title}
+                  alt={stripTextFormatting(post.title)}
                   className="w-full h-full object-cover object-[center_30%]"
                 />
               </div>
@@ -961,7 +962,7 @@ const resetPagination = () => {
           <div className="px-3 pb-3 pt-2 flex flex-col flex-grow border-t border-[#f0d0d3]">
             {post.notes && (
               <div className="text-[#4b4b63] text-xs mb-2 line-clamp-4 whitespace-pre-line">
-                {post.notes}
+                <FormattedText text={post.notes} />
               </div>
             )}
 
@@ -1011,7 +1012,7 @@ const resetPagination = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                       <h3 className="text-[#b91c1c] font-medium text-sm line-clamp-1">
-                        {post.title}
+                        <FormattedText text={post.title} />
                       </h3>
                       {post.location && (
                         <span className="text-[11px] text-[#6b7db3] line-clamp-1">
@@ -1022,7 +1023,7 @@ const resetPagination = () => {
 
                     {post.notes && (
                       <p className="mt-1 text-[11px] text-[#6b7db3] line-clamp-2 whitespace-pre-line">
-                        {post.notes}
+                        <FormattedText text={post.notes} />
                       </p>
                     )}
 

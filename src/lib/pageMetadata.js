@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
+import { stripTextFormatting } from "../components/FormattedText";
 
 const SITE_URL = "https://www.swift-lore.com";
 const DEFAULT_IMAGE = `${SITE_URL}/images/swift_lore.png`;
@@ -68,8 +69,11 @@ export function getRouteMetadata(pathname, search) {
 }
 
 export function setEventMetadata(event, id) {
-  const title = String(event.EVENT || "Taylor Swift Event").trim();
-  const notes = typeof event.NOTES === "string" ? event.NOTES : "";
+  const title = stripTextFormatting(
+  event.EVENT || "Taylor Swift Event"
+).trim();
+
+const notes = stripTextFormatting(event.NOTES);
   const parsedDate = event.DATE ? new Date(event.DATE) : null;
   const date = event["Display Date"]?.trim()   ? event["Display Date"].trim()   : parsedDate && !Number.isNaN(parsedDate.getTime())
     ? parsedDate.toLocaleDateString("en-US", {
@@ -95,7 +99,7 @@ export function setEventMetadata(event, id) {
 export function setErasShowMetadata(show) {
   if (!show?.id) return;
 
-  const title = String(
+  const title = stripTextFormatting(
     show.showDisplayName || show.event || "The Eras Tour"
   ).trim();
 

@@ -1,6 +1,7 @@
 "use client"
 
 import RecentEvents from "./RecentEvents"
+import FormattedText from "./FormattedText"
 import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock, HelpCircle } from "lucide-react"
 import { Button } from "./ui/Button"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
@@ -910,12 +911,12 @@ onContextMenu={() => {
               }`}
             >
               <h3 className="text-[#8e3e3e] font-bold text-sm md:text-base leading-relaxed text-center">
-                {record?.fields?.EVENT || "Event description unavailable"}
+                <FormattedText text={record?.fields?.EVENT || "Event description unavailable"} />
               </h3>
 
               {record?.fields?.NOTES && (
                 <div className="text-xs md:text-sm text-center font-medium text-gray-700 leading-relaxed whitespace-pre-line">
-                  {record.fields.NOTES}
+                  <FormattedText text={record.fields.NOTES} />
                 </div>
               )}
 
