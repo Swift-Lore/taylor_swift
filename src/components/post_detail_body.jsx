@@ -176,7 +176,7 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
         )}
 
         <p className="text-[#3d3051] font-semibold text-sm leading-relaxed">
-          {record.fields?.EVENT || "Untitled Event"}
+          <FormattedText text={record.fields?.EVENT || "Untitled Event"} />
         </p>
 
         {record.fields?.KEYWORDS?.length > 0 && (
