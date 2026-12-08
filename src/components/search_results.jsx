@@ -214,7 +214,7 @@ export default function SearchResults() {
                   {/* Title */}
                   <div className="px-4 pt-6 pb-2 mt-2 mb-2">
                     <h3 className="text-[#b91c1c] font-medium text-sm text-center line-clamp-2">
-                      {record?.fields?.EVENT || 'Untitled Event'}
+                      <FormattedText text={record?.fields?.EVENT || 'Untitled Event'} />
                     </h3>
                   </div>
 
@@ -234,7 +234,7 @@ export default function SearchResults() {
                   {/* Notes */}
                   {record?.fields?.NOTES && (
                     <p className="text-[#6b7db3] text-xs mb-2 line-clamp-2">
-                      {record.fields.NOTES}
+                      <FormattedText text={record.fields.NOTES} />
                     </p>
                   )}
 
