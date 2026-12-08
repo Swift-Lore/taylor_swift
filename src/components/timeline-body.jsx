@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock } from "lucide-re
 import { Button } from "./ui/Button"
 import AdSlot from "./adslot"
 import DateCalculatorModal from "./DateCalculatorModal"
+import FormattedText, { stripTextFormatting } from "./FormattedText";
 
 // helper: convert "MM/DD/YYYY" -> "YYYY-MM-DD" for Airtable
 const parseMMDDYYYYToISO = (value) => {
