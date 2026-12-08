@@ -225,7 +225,7 @@ const WeddingDetailsSection = ({
               key={i}
               className="text-sm text-[#6b7280] leading-relaxed whitespace-pre-line text-center mb-2"
             >
-              {note}
+              <FormattedText text={note} />
             </p>
           ))}
         </div>
