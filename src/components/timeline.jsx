@@ -916,7 +916,7 @@ onContextMenu={() => {
 
               {record?.fields?.NOTES && (
                 <div className="text-xs md:text-sm text-center font-medium text-gray-700 leading-relaxed whitespace-pre-line">
-                  {record.fields.NOTES}
+                  <FormattedText text={record.fields.NOTES} />
                 </div>
               )}
 
