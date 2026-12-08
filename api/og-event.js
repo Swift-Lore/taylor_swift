@@ -8,6 +8,13 @@ function escapeHtml(value = '') {
   })[character]);
 }
 
+function stripTextFormatting(text) {
+  return String(text ?? "").replace(
+    /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g,
+    (_, bold, italic) => bold ?? italic
+  );
+}
+
 function safeWebUrl(value) {
   try {
     const url = new URL(value);
