@@ -193,6 +193,64 @@ export const normalizeInstagramUrl = (raw) => {
   return `https://www.instagram.com/${type}/${shortcode}/`;
 };
 
+// Priority social media accounts
+export const SOCIAL_ACCOUNT_PRIORITY = {
+  taylorswift: 1,
+  taylorswift13: 1,
+  taylornation: 2,
+  taylornation13: 2,
+  taylorswiftstyled: 3,
+};
+
+// Extract the account username from a social media URL
+export const getSocialAccount = (url) => {
+  try {
+    const parsed = new URL(url);
+    const domain = parsed.hostname
+      .replace(/^www\./, "")
+      .toLowerCase();
+
+    const parts = parsed.pathname
+      .split("/")
+      .filter(Boolean);
+
+    if (
+      domain === "x.com" ||
+      domain === "twitter.com"
+    ) {
+      return (parts[0] || "").toLowerCase();
+    }
+
+    if (domain === "instagram.com") {
+      if (
+        ["p", "reel", "reels", "tv"].includes(
+          parts[0]?.toLowerCase()
+        )
+      ) {
+        return null;
+      }
+
+      return (parts[0] || "").toLowerCase();
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+};
+
+// Sort priority accounts first, preserving other link order
+export const sortPrioritySocialPosts = (urls) =>
+  [...urls].sort((a, b) => {
+    const priorityA =
+      SOCIAL_ACCOUNT_PRIORITY[getSocialAccount(a)] ?? 999;
+
+    const priorityB =
+      SOCIAL_ACCOUNT_PRIORITY[getSocialAccount(b)] ?? 999;
+
+    return priorityA - priorityB;
+  });
+
 export const getInstagramShortcode = (url) => {
   const match = url.match(
     /instagram\.com\/(?:[^/]+\/)?(?:p|reel|tv)\/([^/?#]+)/i
