@@ -5,6 +5,7 @@ import { useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import "./post_detail_body.css";
 import AdSlot from "./adslot";
+import FormattedText from "./FormattedText";
 import { setEventMetadata } from "../lib/pageMetadata";
 import {
   isLikelyImage,
