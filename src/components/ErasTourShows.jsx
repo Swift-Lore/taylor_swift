@@ -1145,7 +1145,7 @@ styles={{
                   </p>
 
                   <h3 className="text-sm font-semibold text-[#3d3d6b] leading-relaxed">
-                    {show.showDisplayName}
+                    <FormattedText text={show.showDisplayName} />
                   </h3>
 
                   {show.venue && (
