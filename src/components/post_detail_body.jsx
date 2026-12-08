@@ -14,6 +14,7 @@ import {
   getFaviconUrl,
   getYouTubeId,
   normalizeInstagramUrl,
+  sortPrioritySocialPosts,
   SourceLinkPreview,
   PinterestEmbed,
   InstagramEmbed,
