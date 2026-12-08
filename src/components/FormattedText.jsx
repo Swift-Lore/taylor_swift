@@ -43,3 +43,9 @@ export default function FormattedText({ text }) {
     </>
   );
 }
+export function stripTextFormatting(text) {
+  return String(text ?? "").replace(
+    /\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g,
+    (_, bold, italic) => bold ?? italic
+  );
+}
