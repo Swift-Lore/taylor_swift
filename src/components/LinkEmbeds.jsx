@@ -587,7 +587,7 @@ export const ArticlePreviewCard = ({ url }) => {
     const fetchPreview = async () => {
       try {
         const response = await fetch(
-          `/api/og-preview?url=${encodeURIComponent(fetchUrl)}`
+                    `/api/og-preview?url=${encodeURIComponent(fetchUrl)}${isReddit ? "&v=reddit2" : ""}`
         );
         if (!response.ok) throw new Error("Failed");
         const data = await response.json();
