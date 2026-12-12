@@ -217,7 +217,7 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
   )
 
   return (
-    <div className="mt-5">
+        <>
 
       {/* Nearby Events toggle */}
       <button
