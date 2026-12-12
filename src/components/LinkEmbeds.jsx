@@ -58,6 +58,48 @@ export const getDomainFromUrl = (url) => {
   }
 };
 
+const isRedditDomain = (domain) =>
+  /(^|\.)reddit\.com$/i.test(domain || "") ||
+  domain === "redd.it";
+
+const redditFallback = (url) => {
+  try {
+    const subreddit = new URL(url).pathname.match(
+      /^\/r\/([a-z0-9_]+)(?:\/|$)/i
+    )?.[1];
+
+    return subreddit
+      ? `Reddit discussion — r/${subreddit}`
+      : "Reddit discussion";
+  } catch {
+    return "Reddit discussion";
+  }
+};
+
+const redditPreviewTitle = (title, url) => {
+  const clean = String(title || "").trim();
+
+  try {
+    const tokens = new URL(url).pathname.split("/").filter(Boolean);
+
+    if (tokens.some(
+      token => token.toLowerCase() === clean.toLowerCase()
+    )) {
+      return redditFallback(url);
+    }
+  } catch {}
+
+  if (
+    !clean ||
+    /^(reddit(?:\s*[-:|].*)?|r\/[a-z0-9_]+|blocked.*|request blocked.*|page not found.*|not found|too many requests.*|access denied.*|just a moment.*)$/i.test(clean)
+    || /you'?ve been blocked/i.test(clean)
+  ) {
+    return redditFallback(url);
+  }
+
+  return clean;
+};
+
 export const getFaviconUrl = (domain) =>
   `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
 
