@@ -562,7 +562,8 @@ export const ArticlePreviewCard = ({ url }) => {
   const isArchive = isArchiveUrl(url);
   const originalUrl = isArchive ? getOriginalFromArchiveUrl(url) : null;
   const fetchUrl = originalUrl || url;
-  const domain = getDomainFromUrl(fetchUrl);
+    const domain = getDomainFromUrl(fetchUrl);
+  const isReddit = isRedditDomain(domain);
   const isKnownBroken = KNOWN_BROKEN_PREVIEW_DOMAINS.some((d) =>
     domain.includes(d)
   );
