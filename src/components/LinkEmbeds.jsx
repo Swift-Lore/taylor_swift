@@ -684,7 +684,7 @@ export const ArticlePreviewCard = ({ url }) => {
             </h3>
             <div className="flex items-center justify-between mt-1">
               <span className="text-xs text-gray-500 truncate">{previewData.domain}</span>
-              <span className="text-xs font-semibold text-[#8e3e3e]">{previewData.domain?.endsWith(".tumblr.com")   ? "View post →"   : "Read article →"}</span>
+              <span className="text-xs font-semibold text-[#8e3e3e]">{(isReddit || previewData.domain?.endsWith(".tumblr.com")) ? "View post →" : "Read article →"}</span>
             </div>
           </div>
         </div>
