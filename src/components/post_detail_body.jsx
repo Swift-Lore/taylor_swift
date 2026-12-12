@@ -244,8 +244,8 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
       {/* Expanded nearby events */}
       {isOpen && (
         <div
-          id="nearby-events-panel"
-          className="mt-3 rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm"
+                    id="nearby-events-panel"
+          className="w-full order-last rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm"
         >
           <h2
             className="text-xl font-semibold text-[#3d3051] mb-1"
