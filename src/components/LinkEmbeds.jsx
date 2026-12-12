@@ -593,7 +593,9 @@ export const ArticlePreviewCard = ({ url }) => {
         const data = await response.json();
         if (isMounted) {
           setPreviewData({
-            title: data.title || getFallbackTitleFromUrl(fetchUrl, domain),
+                        title: isReddit
+              ? redditPreviewTitle(data.title, fetchUrl)
+              : (data.title || getFallbackTitleFromUrl(fetchUrl, domain)),
             description: data.description || "",
             image: data.image || null,
             domain: data.domain || domain,
