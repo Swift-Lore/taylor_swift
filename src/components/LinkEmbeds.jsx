@@ -110,6 +110,7 @@ export const getFaviconUrl = (domain) =>
 // Huffpost hash "tk-n-6a4d953ce4b094d71e70f5a5") returns null so the
 // caller can show a clean "View on Domain" card instead of garbage.
 export const getFallbackTitleFromUrl = (url, domain) => {
+  if (isRedditDomain(domain)) return redditFallback(url);
   try {
     const pathname = new URL(url).pathname;
     const parts = pathname.split("/").filter(Boolean);
