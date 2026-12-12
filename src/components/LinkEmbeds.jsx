@@ -619,7 +619,7 @@ export const ArticlePreviewCard = ({ url }) => {
     return () => {
       isMounted = false;
     };
-  }, [url, fetchUrl, domain, isArchive, originalUrl, isKnownBroken]);
+    }, [url, fetchUrl, domain, isArchive, originalUrl, isKnownBroken, isReddit]);
 
   if (isArchive && !originalUrl && !loading) {
     return <ArchiveFallbackCard url={url} originalUrl={originalUrl} />;
