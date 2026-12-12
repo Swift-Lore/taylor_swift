@@ -843,15 +843,26 @@ const twitterUrls = event?.TWITTER
   </div>
 )}
 
-{/* Nearby Events */}
-{event?.DATE && (
-  <NearbyEvents
-    key={postId}
-    eventDate={event.DATE}
-    currentPostId={postId}
-    approximateDate={event["Display Date"]?.trim()}
-  />
-)}
+{/* Nearby Events and Related Events */}
+<div className="mt-5 flex flex-wrap items-start gap-2">
+  {event?.DATE && (
+    <NearbyEvents
+      key={postId}
+      eventDate={event.DATE}
+      currentPostId={postId}
+      approximateDate={event["Display Date"]?.trim()}
+    />
+  )}
+
+  {Array.isArray(event["RELATED EVENTS"]) &&
+    event["RELATED EVENTS"].length > 0 && (
+      <RelatedEvents
+        key={`related-${postId}`}
+        recordIds={event["RELATED EVENTS"]}
+        currentPostId={postId}
+      />
+  )}
+</div>
 
 {/* No Notes Fallback */}
   {!event.NOTES && (
