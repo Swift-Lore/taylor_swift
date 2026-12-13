@@ -3,10 +3,11 @@
 import { useState, useEffect, useRef } from "react"
 import axios from "axios"
 import { useNavigate, useLocation, Link } from "react-router-dom"
-import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock } from "lucide-react"
+import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock, Sparkles, Calculator } from "lucide-react"
 import { Button } from "./ui/Button"
 import AdSlot from "./adslot"
 import DateCalculatorModal from "./DateCalculatorModal"
+import { normalizeCalculatorDate } from "../lib/dateDifference"
 import FormattedText, { stripTextFormatting } from "./FormattedText";
 
 // helper: convert "MM/DD/YYYY" -> "YYYY-MM-DD" for Airtable
@@ -41,6 +42,25 @@ const isCompleteMonthDay = (value) => {
   return true
 }
 const pad2 = (n) => String(n).padStart(2, "0")
+
+// Only detailed CONNECTIONS records earn the sparkle indicator.
+const countConnections = (fields) => new Set([
+  ...(Array.isArray(fields.CONNECTIONS) ? fields.CONNECTIONS : []),
+  ...(Array.isArray(fields["EVENT CONNECTIONS"]) ? fields["EVENT CONNECTIONS"] : []),
+].filter((id) => typeof id === "string" && /^rec[a-zA-Z0-9]{14}$/.test(id))).size;
+
+function ConnectionIndicator({ post }) {
+  if (!post.connectionCount) return null;
+  return (
+    <Link
+      to={`/post_details?id=${post.id}#connecting-the-dots`}
+      className="flex items-center gap-1.5 text-[#984a65] text-[11px] font-semibold px-3 py-2 border-t border-[#e3cad4] bg-[#f9edf1] hover:bg-[#f1dce5] transition-colors"
+    >
+      <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      <span>Connecting the dots · {post.connectionCount} {post.connectionCount === 1 ? "connection" : "connections"}</span>
+    </Link>
+  );
+}
 
 export default function TimelineBody() {
   const navigate = useNavigate()
@@ -133,6 +153,11 @@ const [debouncedEnd, setDebouncedEnd] = useState("")
   // Calendar state
   const [showCalendar, setShowCalendar] = useState(false)
   const [showDateCalc, setShowDateCalc] = useState(false)
+  const [dateCalcStart, setDateCalcStart] = useState("")
+  const openEventDate = (date) => {
+    setDateCalcStart(date)
+    setShowDateCalc(true)
+  }
   const [dateEventsMap, setDateEventsMap] = useState({})
   const [calendarMonth, setCalendarMonth] = useState(new Date().getMonth())
   const [calendarYear, setCalendarYear] = useState(new Date().getFullYear())
@@ -600,6 +625,7 @@ if (hasMoreRecords && currentOffsetIndex === offsetHistory.length - 1) {
 
 const formattedPosts = response.data.records.map((record) => ({
   id: record.id,
+  exactDate: record.fields["Display Date"]?.trim() ? "" : normalizeCalculatorDate(record.fields.DATE),
   date: record.fields["Display Date"]?.trim()   ? record.fields["Display Date"].trim()   : record.fields.DATE
     ? (() => {
         const date = new Date(record.fields.DATE)
@@ -619,6 +645,7 @@ const formattedPosts = response.data.records.map((record) => ({
   year: record.fields.DATE ? new Date(record.fields.DATE).getFullYear() : "",
   keywords: record.fields.KEYWORDS || [],
   notes: record.fields.NOTES || null,
+  connectionCount: countConnections(record.fields),
 }))
 
 setPosts(formattedPosts)
@@ -753,6 +780,7 @@ if (hasMore && searchOffsetIndex === searchOffsetHistory.length - 1) {
 
         const formattedResults = response.data.records.map((record) => ({
           id: record.id,
+          exactDate: record.fields["Display Date"]?.trim() ? "" : normalizeCalculatorDate(record.fields.DATE),
           date: record.fields["Display Date"]?.trim()   ? record.fields["Display Date"].trim()   : record.fields.DATE
             ? (() => {
                 const date = new Date(record.fields.DATE)
@@ -774,6 +802,7 @@ if (hasMore && searchOffsetIndex === searchOffsetHistory.length - 1) {
             : "",
           keywords: record.fields.KEYWORDS || [],
           notes: record.fields.NOTES || null,
+          connectionCount: countConnections(record.fields),
         }))
 
         setSearchResults(formattedResults)
@@ -925,21 +954,33 @@ const resetPagination = () => {
     return groups
   }
 
+  const renderEventDate = (post, className) => post.exactDate ? (
+    <button
+      type="button"
+      onClick={() => openEventDate(post.exactDate)}
+      title="Open Date Calculator"
+      aria-label={`Calculate from ${post.date}`}
+      className={`${className} inline-flex items-center justify-center gap-1 hover:bg-[#f9edf1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors`}
+    >
+      <Calculator size={12} className="shrink-0" aria-hidden="true" />
+      {post.date}
+    </button>
+  ) : (
+    <Link to={`/post_details?id=${post.id}`} className={className}>{post.date}</Link>
+  )
+
   // render helpers: grid vs compact archive
   const renderGridCards = (items) => (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-start">
       {items.map((post) => (
-        <Link
-          key={post.id}
-          to={`/post_details?id=${post.id}`}
-          className="bg-[#fdf7f7] rounded-[13px] overflow-hidden border-[5px] border-[#f8d7da] ring-1 ring-[#e8c5c8] shadow-md flex flex-col hover:shadow-lg transition-shadow duration-200 cursor-pointer h-full"
+        <div key={post.id}
+          className="bg-[#fdf7f7] rounded-[13px] overflow-hidden border-[5px] border-[#f8d7da] ring-1 ring-[#e8c5c8] shadow-md flex flex-col hover:shadow-lg transition-shadow duration-200 h-full"
         >
-          <div className="relative pt-1 flex flex-col">
-            {/* date pill */}
-            <div className="self-center mt-1 mb-1 bg-white border border-[#b66b6b] text-[#8e3e3e] text-xs font-semibold px-3 py-1 rounded-full shadow-sm max-w-[92%] text-center">
-              {post.date}
-            </div>
-
+          <div className="pt-1 flex flex-col">
+            {renderEventDate(post, "self-center mt-1 mb-1 bg-white border border-[#b66b6b] text-[#8e3e3e] text-xs font-semibold px-3 py-1 rounded-full shadow-sm max-w-[92%] text-center")}
+          </div>
+          <Link to={`/post_details?id=${post.id}`} className="flex flex-col flex-grow cursor-pointer">
+          <div className="relative flex flex-col">
             {/* title */}
             <div className="px-3 pt-1 pb-2">
               <h3 className="text-[#8e3e3e] font-bold text-sm text-center line-clamp-2">
@@ -980,7 +1021,9 @@ const resetPagination = () => {
               </div>
             </div>
           </div>
-        </Link>
+          </Link>
+          <ConnectionIndicator post={post} />
+        </div>
       ))}
     </div>
   )
@@ -996,20 +1039,17 @@ const resetPagination = () => {
             </h3>
             <div className="space-y-2">
               {group.posts.map((post) => (
-                <Link
-                  key={post.id}
-                  to={`/post_details?id=${post.id}`}
-                  className="flex items-start gap-3 bg-[#fdf7f7] border border-[#e8c5c8] rounded-xl px-3 py-2 shadow-sm hover:shadow-md transition-shadow duration-150 cursor-pointer"
+                <div key={post.id}
+                  className="bg-[#fdf7f7] border border-[#e8c5c8] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-150"
                 >
+                  <div className="flex items-start gap-3 px-3 py-2">
                   {/* date pill */}
                   <div className="shrink-0">
-                    <div className="bg-white border border-[#e8c5c8] text-[#8e3e3e] text-[11px] font-semibold px-2 py-1 rounded-full text-center min-w-[88px] shadow-sm">
-                      {post.date}
-                    </div>
+                    {renderEventDate(post, "block bg-white border border-[#e8c5c8] text-[#8e3e3e] text-[11px] font-semibold px-2 py-1 rounded-full text-center min-w-[88px] shadow-sm")}
                   </div>
 
                   {/* text content */}
-                  <div className="flex-1 min-w-0">
+                  <Link to={`/post_details?id=${post.id}`} className="block flex-1 min-w-0 cursor-pointer">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                       <h3 className="text-[#b91c1c] font-medium text-sm line-clamp-1">
                         <FormattedText text={post.title} />
@@ -1046,8 +1086,10 @@ const resetPagination = () => {
                         )}
                       </div>
                     )}
+                  </Link>
                   </div>
-                </Link>
+                  <ConnectionIndicator post={post} />
+                </div>
               ))}
             </div>
           </div>
@@ -1476,7 +1518,7 @@ onClick={() => {
           {/* Date Calculator Button */}
 <div className="relative">
   <button
-    onClick={() => setShowDateCalc(true)}
+    onClick={() => { setDateCalcStart(""); setShowDateCalc(true); }}
     className="inline-flex flex-nowrap items-center justify-center gap-2 bg-white text-[#8e3e3e] border border-[#8e3e3e] rounded-full px-3 py-1.5 text-xs sm:text-sm w-full md:w-auto whitespace-nowrap hover:bg-[#f8d7da] transition-colors"
     type="button"
   >
@@ -1716,7 +1758,7 @@ onClick={() => {
 
 {/* Date Calculator Modal */}
 {showDateCalc && (
-  <DateCalculatorModal onClose={() => setShowDateCalc(false)} />
+  <DateCalculatorModal initialStartDate={dateCalcStart} onClose={() => setShowDateCalc(false)} />
 )}
 
       <br />

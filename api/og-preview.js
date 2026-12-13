@@ -121,31 +121,197 @@ const blockedDomains = ['justjared.com', 'justjaredjr.com', 'people.com', 'thesu
     });
   }
 
-  // Reddit — comment/share permalinks are pure IDs with no readable
-  // words anywhere in the URL (subreddit name, post ID, "comment",
-  // comment ID — nothing guessable). Fetch Reddit's own public JSON
-  // API to get the real post title instead of guessing from the slug.
-  if (domain.includes('reddit.com')) {
-    try {
-      const cleanRedditUrl = url.split('?')[0].replace(/\/$/, '');
-      const jsonRes = await fetch(`${cleanRedditUrl}.json`, {
-        headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SwiftLoreBot/1.0)' },
-        signal: AbortSignal.timeout(5000),
-      });
-      const jsonData = await jsonRes.json();
-      const postData = jsonData?.[0]?.data?.children?.[0]?.data;
-      if (postData?.title) {
-        const rawThumb = postData.thumbnail;
-        const hasRealThumb = rawThumb && rawThumb.startsWith('http');
-        return res.status(200).json({
-          title: postData.title,
-          description: postData.subreddit_name_prefixed || '',
-          image: hasRealThumb ? rawThumb : (postData.url_overridden_by_dest?.match(/\.(jpg|jpeg|png|gif)$/i) ? postData.url_overridden_by_dest : null),
-          domain: 'reddit.com',
-        });
+  
+  // Reddit — resolve shortened links and retrieve real post metadata.
+  const isRedditHost = (host) =>
+    /(^|\.)reddit\.com$/i.test(host) || host === 'redd.it';
+
+  if (isRedditHost(new URL(url).hostname)) {
+    const original = new URL(url);
+    let resolved = new URL(original);
+
+    const subredditFrom = (u) =>
+      u.pathname.match(/^\/r\/([a-z0-9_]+)(?:\/|$)/i)?.[1];
+
+    const headers = {
+      'User-Agent': 'Mozilla/5.0 (compatible; SwiftLoreBot/1.0)'
+    };
+
+    const isPostUrl = (u) =>
+      /\/comments\/[a-z0-9]+(?:\/|$)/i.test(u.pathname);
+
+    // Resolve shortened Reddit share links.
+    if (!isPostUrl(resolved)) {
+      const signal = AbortSignal.timeout(2500);
+
+      try {
+        for (let hop = 0; hop < 5 && !isPostUrl(resolved); hop++) {
+          if (
+            resolved.protocol !== 'https:' ||
+            !isRedditHost(resolved.hostname) ||
+            resolved.port ||
+            resolved.username ||
+            resolved.password
+          ) break;
+
+          const response = await fetch(resolved.href, {
+            headers,
+            redirect: 'manual',
+            signal
+          });
+
+          const location = response.headers.get('location');
+          await response.body?.cancel();
+
+          if (
+            response.status < 300 ||
+            response.status >= 400 ||
+            !location
+          ) break;
+
+          const next = new URL(location, resolved);
+
+          if (
+            next.protocol !== 'https:' ||
+            !isRedditHost(next.hostname) ||
+            next.port ||
+            next.username ||
+            next.password
+          ) break;
+
+          resolved = next;
+        }
+      } catch {}
+    }
+
+    const subreddit =
+      subredditFrom(resolved) || subredditFrom(original);
+
+    const fallback = subreddit
+      ? `Reddit discussion — r/${subreddit}`
+      : 'Reddit discussion';
+
+    const postPath = resolved.pathname.match(
+      /^(.*?\/comments\/[a-z0-9]+)(?:\/([^/]+))?/i
+    );
+
+    const slug = postPath?.[2] || '';
+
+    const slugTitle = /^[a-z0-9]+(?:_[a-z0-9]+)+$/i.test(slug)
+      ? slug.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase())
+      : null;
+
+    const pathTokens = [original, resolved].flatMap(
+      u => u.pathname.split('/').filter(Boolean)
+    );
+
+    const usableTitle = (value) => {
+      if (typeof value !== 'string') return false;
+
+      const title = value.trim();
+
+      return title.length > 2
+        && !isBotChallengeTitle(title)
+        && !looksLikeRawSlugTitle(title)
+        && !pathTokens.some(
+          token => token.toLowerCase() === title.toLowerCase()
+        )
+        && !/^(reddit(?:\s*[-:|].*)?|r\/[a-z0-9_]+|blocked.*|request blocked.*|too many requests.*|page not found.*|not found|internal server error|log in.*|sign in.*|.*you'?ve been blocked.*)$/i.test(title)
+        && !/^(?:https?:\/\/|www\.)/i.test(title);
+    };
+
+    const imageUrl = (value) =>
+      typeof value === 'string'
+      && /^https?:\/\//i.test(value)
+      && !looksLikeBotBlockImage(value)
+        ? value
+        : null;
+
+    const reply = (title, description, image, metadata = true) => {
+      if (!metadata) {
+        res.setHeader(
+          'Cache-Control',
+          's-maxage=300, stale-while-revalidate=60'
+        );
       }
-    } catch (e) {}
+
+      return res.status(200).json({
+        title,
+        description: description || '',
+        image: image || null,
+        domain: 'reddit.com'
+      });
+    };
+
+    // First attempt: Reddit's own JSON metadata.
+    if (postPath) {
+      try {
+        const jsonUrl = new URL(
+          `${postPath[1]}/.json`,
+          'https://www.reddit.com'
+        );
+
+        jsonUrl.searchParams.set('raw_json', '1');
+
+        const jsonRes = await fetch(jsonUrl.href, {
+          headers,
+          signal: AbortSignal.timeout(2500),
+          redirect: 'error'
+        });
+
+        if (jsonRes.ok) {
+          const jsonData = await jsonRes.json();
+          const post = jsonData?.[0]?.data?.children?.[0]?.data;
+
+          if (usableTitle(post?.title)) {
+            const image =
+              imageUrl(post.preview?.images?.[0]?.source?.url)
+              || imageUrl(post.thumbnail)
+              || (
+                /\.(jpg|jpeg|png|gif|webp)(?:\?|$)/i.test(
+                  post.url_overridden_by_dest || ''
+                )
+                  ? imageUrl(post.url_overridden_by_dest)
+                  : null
+              );
+
+            return reply(
+              post.title,
+              post.subreddit_name_prefixed ||
+                (subreddit ? `r/${subreddit}` : ''),
+              image
+            );
+          }
+        }
+      } catch {}
+    }
+
+    // Second attempt: Microlink metadata.
+    try {
+      const mlRes = await fetch(
+        `https://api.microlink.io/?url=${encodeURIComponent(resolved.href)}&screenshot=false&video=false`,
+        { signal: AbortSignal.timeout(3500) }
+      );
+
+      if (mlRes.ok) {
+        const ml = await mlRes.json();
+        const title = ml?.data?.title;
+
+        if (usableTitle(title)) {
+          return reply(
+            title,
+            subreddit ? `r/${subreddit}` : '',
+            imageUrl(ml.data.image?.url)
+          );
+        }
+      }
+    } catch {}
+
+    // Never display an opaque Reddit share ID as a title.
+    return reply(slugTitle || fallback, '', null, false);
   }
+
+
 
   // Tumblr — try oEmbed for better thumbnails
   if (domain.includes('tumblr.com')) {

@@ -1,6 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import { Sparkles, Link2, ChevronUp, ChevronDown } from "lucide-react";
+import DateCalculatorModal from "./DateCalculatorModal";
+import { calculateDateDifference, normalizeCalculatorDate } from "../lib/dateDifference";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import "./post_detail_body.css";
@@ -217,7 +221,7 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
   )
 
   return (
-    <div className="mt-5">
+    <>
 
       {/* Nearby Events toggle */}
       <button
@@ -245,7 +249,7 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
       {isOpen && (
         <div
           id="nearby-events-panel"
-          className="mt-3 rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm"
+          className="w-full order-last rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm"
         >
           <h2
             className="text-xl font-semibold text-[#3d3051] mb-1"
@@ -318,8 +322,265 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
         </div>
       )}
 
-    </div>
+    </>
   )
+}
+
+const validRelatedIds = (value) => [...new Set(
+  (Array.isArray(value) ? value : []).filter(
+    (id) => typeof id === "string" && /^rec[a-zA-Z0-9]{14}$/.test(id)
+  )
+)];
+
+async function fetchRelatedRecords(table, ids, fields, signal) {
+  const all = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const conditions = ids.slice(i, i + 50).map(
+      (id) => `RECORD_ID()='${id}'`
+    );
+    const params = new URLSearchParams({
+      table,
+      filterByFormula: conditions.length === 1
+        ? conditions[0] : `OR(${conditions.join(",")})`,
+      pageSize: "100",
+    });
+    fields.forEach((field) => params.append("fields[]", field));
+    const res = await fetch(`/api/airtable?${params.toString()}`, { signal });
+    if (!res.ok) throw new Error("Unable to load related records.");
+    const data = await res.json();
+    all.push(...(data.records || []));
+  }
+  return all;
+}
+
+function getRelatedTime(currentDate, relatedDate, currentDisplayDate, relatedDisplayDate) {
+  // Display Date is an override used for approximate/uncertain dates.
+  if (currentDisplayDate?.trim() || relatedDisplayDate?.trim()) return null;
+  const current = normalizeCalculatorDate(currentDate);
+  const related = normalizeCalculatorDate(relatedDate);
+  const result = calculateDateDifference(current, related);
+  if (!result) return null;
+  const { years, months } = result.ymd;
+  const days = Math.abs(result.totalDays);
+  const count = Math.abs(years) || Math.abs(months) || days;
+  const unit = years ? "year" : months ? "month" : "day";
+  const label = days === 0 ? "Same day" :
+    `${count} ${unit}${count === 1 ? "" : "s"} ${result.isReversed ? "earlier" : "later"}`;
+  return { label, start: result.isReversed ? related : current,
+    end: result.isReversed ? current : related };
+}
+
+function connectionSourceName(url) {
+  const host = new URL(url).hostname.replace(/^www\./i, "");
+  if (/(^|\.)reddit\.com$/i.test(host) || host === "redd.it") return "Reddit";
+  if (/(^|\.)(x|twitter)\.com$/i.test(host) || host === "t.co") return "X";
+  if (/(^|\.)instagram\.com$/i.test(host)) return "Instagram";
+  if (/(^|\.)tiktok\.com$/i.test(host)) return "TikTok";
+  if (/(^|\.)youtube\.com$/i.test(host) || host === "youtu.be") return "YouTube";
+  return host;
+}
+
+function RelatedEvents({ recordIds, connectionIds, currentPostId, currentDate, currentDisplayDate, jumpToConnections }) {
+  const [dateComparison, setDateComparison] = useState(null);
+  const [relatedOpen, setRelatedOpen] = useState(false);
+  const [featuredOpen, setFeaturedOpen] = useState(true);
+  const [connectionResult, setConnectionResult] = useState(null);
+  const [eventResult, setEventResult] = useState(null);
+  const [connectionRetry, setConnectionRetry] = useState(0);
+  const [eventRetry, setEventRetry] = useState(0);
+
+  const directIds = validRelatedIds(recordIds).filter((id) => id !== currentPostId);
+  const connectionKey = validRelatedIds(connectionIds).join(",");
+  const resolving = Boolean(connectionKey) && connectionResult?.key !== connectionKey;
+  const connections = connectionResult?.key === connectionKey ? connectionResult.data : [];
+  const connectionError = Boolean(connectionKey) && connectionResult?.key === connectionKey && connectionResult.error;
+
+  useEffect(() => {
+    if (!connectionKey) return;
+    const controller = new AbortController();
+    fetchRelatedRecords("connections", connectionKey.split(","),
+      ["CONNECTION", "EVENTS", "CONNECTION TYPE", "CONNECTION NOTES", "SOURCES"],
+      controller.signal
+    ).then((data) => {
+      if (!controller.signal.aborted) setConnectionResult({ key: connectionKey, data, error: false });
+    }).catch(() => {
+      if (!controller.signal.aborted) setConnectionResult({ key: connectionKey, data: [], error: true });
+    });
+    return () => controller.abort();
+  }, [connectionKey, connectionRetry]);
+
+  const connectionMap = new Map();
+  for (const connection of connections || []) {
+    const linked = validRelatedIds(connection.fields?.EVENTS);
+    if (!linked.includes(currentPostId)) continue;
+    for (const id of linked) {
+      if (id === currentPostId) continue;
+      if (!connectionMap.has(id)) connectionMap.set(id, []);
+      connectionMap.get(id).push(connection);
+    }
+  }
+  const featuredIds = [...connectionMap.keys()];
+  const ordinaryIds = directIds.filter((id) => !connectionMap.has(id));
+  const types = [...new Set(featuredIds.flatMap((id) => connectionMap.get(id)).flatMap((connection) => {
+    const value = connection.fields?.["CONNECTION TYPE"];
+    return Array.isArray(value) ? value : [value].filter(Boolean);
+  }))];
+
+  // Fetch the featured and/or ordinary event cards only when needed.
+  const activeIds = [...new Set([
+    ...(featuredOpen ? featuredIds : []),
+    ...(relatedOpen && !resolving ? ordinaryIds : []),
+  ])].sort();
+  const activeKey = activeIds.join(",");
+
+  useEffect(() => {
+    if (!activeKey) return;
+    const controller = new AbortController();
+    fetchRelatedRecords("events", activeKey.split(","), ["DATE", "Display Date", "EVENT"], controller.signal)
+      .then((data) => {
+        data.sort((a, b) => (a.fields?.DATE || "9999").localeCompare(b.fields?.DATE || "9999"));
+        if (!controller.signal.aborted) setEventResult({ key: activeKey, data, error: false });
+      }).catch(() => {
+        if (!controller.signal.aborted) setEventResult({ key: activeKey, data: [], error: true });
+      });
+    return () => controller.abort();
+  }, [activeKey, eventRetry]);
+
+  // A timeline sparkle opens this section rather than the top of the page.
+  useEffect(() => {
+    if (!jumpToConnections || !connectionKey) return;
+    setFeaturedOpen(true);
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("connecting-the-dots")?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [jumpToConnections, connectionKey]);
+
+  const renderCards = (sectionIds, featured) => {
+    const sectionRecords = eventResult?.key === activeKey
+      ? eventResult.data.filter((record) => sectionIds.includes(record.id)) : [];
+    if (eventResult?.key !== activeKey) return <p className="text-sm text-[#6b7db3]">Loading events...</p>;
+    if (eventResult.error) return (
+      <p className="text-sm text-[#8e3e3e]">Unable to load events. {" "}
+        <button type="button" className="underline" onClick={() => { setEventResult(null); setEventRetry((n) => n + 1); }}>Try again</button>
+      </p>
+    );
+    if (!sectionRecords.length) return <p className="text-sm text-[#6b7db3]">No related events found.</p>;
+    return (
+      <div className={`grid gap-3 ${
+  sectionRecords.length === 1
+    ? "grid-cols-1"
+    : sectionRecords.length === 2
+      ? "grid-cols-1 md:grid-cols-2"
+      : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+}`}>
+                {sectionRecords.map((record) => {
+                  const timing = getRelatedTime(currentDate, record.fields?.DATE,
+                    currentDisplayDate, record.fields?.["Display Date"]);
+                  return (
+                  <div key={record.id} className={`bg-white/90 border ${featured ? "border-[#d4a9b8]" : "border-[#c5cae9]"} rounded-xl p-3 hover:shadow-md transition-all`}>
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <span className="inline-block rounded-full bg-[#e8ecf7] border border-[#c5cae9] text-[#6b7db3] text-[10px] font-semibold px-2 py-0.5">
+                        {record.fields?.["Display Date"]?.trim() || formatEventDate(record.fields?.DATE) || "Date unknown"}
+                      </span>
+                      {timing && (
+                        <button type="button" onClick={() => setDateComparison(timing)}
+                          className="inline-flex items-center gap-1 text-xs text-[#8e3e3e] underline hover:text-[#6b7db3]"
+                          title="Open date calculator" aria-label={`${timing.label} — open date calculator`}>
+                          <span aria-hidden="true">🧮</span> {timing.label}
+                        </button>
+                      )}
+                    </div>
+                    <a href={`/post_details?id=${record.id}`} className="block group">
+                      <p className="text-[#3d3051] font-semibold text-sm leading-relaxed group-hover:underline">
+                        <FormattedText text={record.fields?.EVENT || "Untitled Event"} />
+                      </p>
+                    </a>
+                    {(connectionMap.get(record.id) || []).map((connection) => {
+                      const f = connection.fields || {};
+                      const types = Array.isArray(f["CONNECTION TYPE"]) ? f["CONNECTION TYPE"] : [f["CONNECTION TYPE"]].filter(Boolean);
+                      const sources = [...new Set(String(f.SOURCES || "").split(/\s*\|\|\s*|\r?\n/).map(s => s.trim()).filter(s => {
+                        try { return ["http:", "https:"].includes(new URL(s).protocol); }
+                        catch { return false; }
+                      }))];
+                      return (
+                        <div key={connection.id} className="mt-3 pt-3 border-t border-[#e8ecf7]">
+                          <div className="flex flex-wrap gap-1.5 mb-2">
+                            {(types.length ? types : [f.CONNECTION || "Connection"]).map((type) => (
+                              <span key={type} className="rounded-full bg-[#f3e7ed] text-[#8e3e3e] px-2 py-1 text-[11px] font-semibold">{type}</span>
+                            ))}
+                          </div>
+                          {f["CONNECTION NOTES"] && <p className="text-sm text-[#3d3051] leading-relaxed whitespace-pre-line">{f["CONNECTION NOTES"]}</p>}
+                          {sources.length > 0 && <div className="flex flex-wrap gap-2 mt-2">
+                            {sources.map((url) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#6b7db3] underline">{connectionSourceName(url)} ↗</a>)}
+                          </div>}
+                        </div>
+                      );
+                    })}
+                    <a href={`/post_details?id=${record.id}`} className="block text-xs text-[#6b7db3] mt-3 hover:underline">View event →</a>
+                  </div>
+                  );
+                })}
+      </div>
+    );
+  };
+
+  const showFeatured = resolving || connectionError || featuredIds.length > 0;
+  const featuredSummary = resolving ? "Finding connections..." : connectionError ? "Connection details unavailable" :
+    `${featuredIds.length} connected ${featuredIds.length === 1 ? "event" : "events"}${types.length ? ` · ${types.join(", ")}` : ""}`;
+
+  return (
+    <>
+      {showFeatured && (
+        <section id="connecting-the-dots" className="w-full scroll-mt-28 rounded-2xl bg-[#f9edf1] border border-[#d4a9b8] shadow-sm overflow-hidden">
+          <button type="button" aria-expanded={featuredOpen} aria-controls="connections-panel"
+            onClick={() => setFeaturedOpen((open) => !open)}
+            className="w-full flex items-center gap-3 p-4 text-left text-[#984a65] hover:bg-[#f4e2e9] transition-colors">
+            <Sparkles className="w-6 h-6 shrink-0" aria-hidden="true" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-xl font-semibold" style={{ fontFamily: '"Newsreader", Georgia, serif' }}>Connecting the dots</span>
+              <span className="block text-xs mt-1 break-words">{featuredSummary}</span>
+            </span>
+            {featuredOpen ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+          </button>
+          {featuredOpen && (
+            <div id="connections-panel" className="px-4 pb-4 md:px-5 md:pb-5">
+              {resolving ? <p className="text-sm text-[#984a65]">Loading connections...</p> : connectionError ? (
+                <p className="text-sm text-[#984a65]">Unable to load connection details. {" "}
+                  <button type="button" className="underline" onClick={() => { setConnectionResult(null); setConnectionRetry((n) => n + 1); }}>Try again</button>
+                </p>
+              ) : renderCards(featuredIds, true)}
+            </div>
+          )}
+        </section>
+      )}
+
+      {!resolving && ordinaryIds.length > 0 && (
+        <section className="w-full rounded-2xl bg-[#f5f2f8] border border-[#cbc0d9] shadow-sm overflow-hidden">
+          <button type="button" aria-expanded={relatedOpen} aria-controls="related-events-panel"
+            onClick={() => setRelatedOpen((open) => !open)}
+            className="w-full flex items-center gap-3 p-4 text-left text-[#65547d] hover:bg-[#ece7f3] transition-colors">
+            <Link2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-base font-semibold">Related Events</span>
+              <span className="block text-xs mt-1 text-[#77638e]">{ordinaryIds.length} {featuredIds.length ? "additional " : ""}{ordinaryIds.length === 1 ? "event" : "events"} in the timeline</span>
+            </span>
+            {relatedOpen ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+          </button>
+          {relatedOpen && <div id="related-events-panel" className="px-4 pb-4 md:px-5 md:pb-5">{renderCards(ordinaryIds, false)}</div>}
+        </section>
+      )}
+      {dateComparison && createPortal(
+        <DateCalculatorModal
+          key={`${dateComparison.start}-${dateComparison.end}`}
+          initialStartDate={dateComparison.start}
+          initialEndDate={dateComparison.end}
+          onClose={() => setDateComparison(null)}
+        />,
+        document.body
+      )}
+    </>
+  );
 }
 
 export default function PostDetailBody() {
@@ -694,15 +955,31 @@ const twitterUrls = event?.TWITTER
   </div>
 )}
 
-{/* Nearby Events */}
-{event?.DATE && (
-  <NearbyEvents
-    key={postId}
-    eventDate={event.DATE}
+{/* Nearby Events and Related Events */}
+<div className="mt-5 flex flex-wrap items-start gap-2">
+  {event?.DATE && (
+    <NearbyEvents
+      key={postId}
+      eventDate={event.DATE}
+      currentPostId={postId}
+      approximateDate={event["Display Date"]?.trim()}
+    />
+  )}
+</div>
+<div className="mt-3 flex flex-col gap-3 empty:hidden">
+  <RelatedEvents
+    key={`related-${postId}`}
+    currentDate={event.DATE}
+    currentDisplayDate={event["Display Date"]}
+    jumpToConnections={location.hash === "#connecting-the-dots"}
+    recordIds={event["RELATED EVENTS"]}
+    connectionIds={[
+      ...(Array.isArray(event["CONNECTIONS"]) ? event["CONNECTIONS"] : []),
+      ...(Array.isArray(event["EVENT CONNECTIONS"]) ? event["EVENT CONNECTIONS"] : []),
+    ]}
     currentPostId={postId}
-    approximateDate={event["Display Date"]?.trim()}
   />
-)}
+</div>
 
 {/* No Notes Fallback */}
   {!event.NOTES && (

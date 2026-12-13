@@ -58,6 +58,48 @@ export const getDomainFromUrl = (url) => {
   }
 };
 
+const isRedditDomain = (domain) =>
+  /(^|\.)reddit\.com$/i.test(domain || "") ||
+  domain === "redd.it";
+
+const redditFallback = (url) => {
+  try {
+    const subreddit = new URL(url).pathname.match(
+      /^\/r\/([a-z0-9_]+)(?:\/|$)/i
+    )?.[1];
+
+    return subreddit
+      ? `Reddit discussion — r/${subreddit}`
+      : "Reddit discussion";
+  } catch {
+    return "Reddit discussion";
+  }
+};
+
+const redditPreviewTitle = (title, url) => {
+  const clean = String(title || "").trim();
+
+  try {
+    const tokens = new URL(url).pathname.split("/").filter(Boolean);
+
+    if (tokens.some(
+      token => token.toLowerCase() === clean.toLowerCase()
+    )) {
+      return redditFallback(url);
+    }
+  } catch {}
+
+  if (
+    !clean ||
+    /^(reddit(?:\s*[-:|].*)?|r\/[a-z0-9_]+|blocked.*|request blocked.*|page not found.*|not found|too many requests.*|access denied.*|just a moment.*)$/i.test(clean)
+    || /you'?ve been blocked/i.test(clean)
+  ) {
+    return redditFallback(url);
+  }
+
+  return clean;
+};
+
 export const getFaviconUrl = (domain) =>
   `https://www.google.com/s2/favicons?domain=${domain}&sz=128`;
 
@@ -68,6 +110,7 @@ export const getFaviconUrl = (domain) =>
 // Huffpost hash "tk-n-6a4d953ce4b094d71e70f5a5") returns null so the
 // caller can show a clean "View on Domain" card instead of garbage.
 export const getFallbackTitleFromUrl = (url, domain) => {
+  if (isRedditDomain(domain)) return redditFallback(url);
   try {
     const pathname = new URL(url).pathname;
     const parts = pathname.split("/").filter(Boolean);
@@ -519,7 +562,8 @@ export const ArticlePreviewCard = ({ url }) => {
   const isArchive = isArchiveUrl(url);
   const originalUrl = isArchive ? getOriginalFromArchiveUrl(url) : null;
   const fetchUrl = originalUrl || url;
-  const domain = getDomainFromUrl(fetchUrl);
+    const domain = getDomainFromUrl(fetchUrl);
+  const isReddit = isRedditDomain(domain);
   const isKnownBroken = KNOWN_BROKEN_PREVIEW_DOMAINS.some((d) =>
     domain.includes(d)
   );
@@ -543,13 +587,15 @@ export const ArticlePreviewCard = ({ url }) => {
     const fetchPreview = async () => {
       try {
         const response = await fetch(
-          `/api/og-preview?url=${encodeURIComponent(fetchUrl)}`
+                    `/api/og-preview?url=${encodeURIComponent(fetchUrl)}${isReddit ? "&v=reddit2" : ""}`
         );
         if (!response.ok) throw new Error("Failed");
         const data = await response.json();
         if (isMounted) {
           setPreviewData({
-            title: data.title || getFallbackTitleFromUrl(fetchUrl, domain),
+                        title: isReddit
+              ? redditPreviewTitle(data.title, fetchUrl)
+              : (data.title || getFallbackTitleFromUrl(fetchUrl, domain)),
             description: data.description || "",
             image: data.image || null,
             domain: data.domain || domain,
@@ -573,7 +619,7 @@ export const ArticlePreviewCard = ({ url }) => {
     return () => {
       isMounted = false;
     };
-  }, [url, fetchUrl, domain, isArchive, originalUrl, isKnownBroken]);
+    }, [url, fetchUrl, domain, isArchive, originalUrl, isKnownBroken, isReddit]);
 
   if (isArchive && !originalUrl && !loading) {
     return <ArchiveFallbackCard url={url} originalUrl={originalUrl} />;
@@ -638,7 +684,7 @@ export const ArticlePreviewCard = ({ url }) => {
             </h3>
             <div className="flex items-center justify-between mt-1">
               <span className="text-xs text-gray-500 truncate">{previewData.domain}</span>
-              <span className="text-xs font-semibold text-[#8e3e3e]">{previewData.domain?.endsWith(".tumblr.com")   ? "View post →"   : "Read article →"}</span>
+              <span className="text-xs font-semibold text-[#8e3e3e]">{(isReddit || previewData.domain?.endsWith(".tumblr.com")) ? "View post →" : "Read article →"}</span>
             </div>
           </div>
         </div>
@@ -674,7 +720,7 @@ export const ArticlePreviewCard = ({ url }) => {
         )}
         <div className="flex items-center justify-between pt-2 border-t">
           <span className="text-xs text-gray-400">{previewData.domain}</span>
-          <span className="text-xs font-semibold text-[#8e3e3e]">{previewData.domain?.endsWith(".tumblr.com")   ? "View post →"   : "Read article →"}</span>
+          <span className="text-xs font-semibold text-[#8e3e3e]">{(isReddit || previewData.domain?.endsWith(".tumblr.com")) ? "View post →" : "Read article →"}</span>
         </div>
       </div>
     </a>

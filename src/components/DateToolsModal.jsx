@@ -5,6 +5,7 @@ import { Button } from "./ui/Button";
 
 export default function DateToolsModal({
   onClose,
+  initialTab = "calendar",
   isTorontoMode,
   setIsTorontoMode,
   torontoDate,
@@ -14,7 +15,7 @@ export default function DateToolsModal({
   setCurrentMonth,
   setCurrentDay,
 }) {
-  const [tab, setTab] = useState("calendar");
+  const [tab, setTab] = useState(initialTab);
 const [showTNExplanation, setShowTNExplanation] = useState(false);
   const getInitialSelectedDate = () => {
   const params = new URLSearchParams(window.location.search);

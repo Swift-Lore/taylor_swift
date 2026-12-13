@@ -6,7 +6,11 @@ const TABLES = {
     fields: ['DATE', 'Display Date', 'EVENT', 'CATEGORY', 'LOCATION', 'IMAGE', 'KEYWORDS',
       'NOTES', 'HOLIDAYS', 'TRACKER', 'SOURCES', 'INSTAGRAM', 'TWITTER',
       'TIKTOK', 'YOUTUBE', 'SHOW DISPLAY NAME', 'VENUE', 'Surprise Song 1',
-      'Surprise Song 2', 'Eras Show #', 'GETTY EMBED', 'FACEBOOK EMBED'],
+      'Surprise Song 2', 'Eras Show #', 'GETTY EMBED', 'FACEBOOK EMBED', 'RELATED EVENTS', 'CONNECTIONS', 'EVENT CONNECTIONS'],
+  },
+  connections: {
+    name: 'CONNECTIONS',
+    fields: ['CONNECTION', 'EVENTS', 'CONNECTION TYPE', 'CONNECTION NOTES', 'SOURCES'],
   },
   keywords: { name: 'Keywords', fields: ['Keywords'] },
   outfits: {
