@@ -323,152 +323,169 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
   )
 }
 
-export default function PostDetailBody() {
+const validRelatedIds = (value) => [...new Set(
+  (Array.isArray(value) ? value : []).filter(
+    (id) => typeof id === "string" && /^rec[a-zA-Z0-9]{14}$/.test(id)
+  )
+)];
+
+async function fetchRelatedRecords(table, ids, fields, signal) {
+  const all = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const conditions = ids.slice(i, i + 50).map(
+      (id) => `RECORD_ID()='${id}'`
+    );
+    const params = new URLSearchParams({
+      table,
+      filterByFormula: conditions.length === 1
+        ? conditions[0] : `OR(${conditions.join(",")})`,
+      pageSize: "100",
+    });
+    fields.forEach((field) => params.append("fields[]", field));
+    const res = await fetch(`/api/airtable?${params.toString()}`, { signal });
+    if (!res.ok) throw new Error("Unable to load related records.");
+    const data = await res.json();
+    all.push(...(data.records || []));
+  }
+  return all;
+}
+
+function RelatedEvents({ recordIds, connectionIds, currentPostId }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [connections, setConnections] = useState(null);
   const [records, setRecords] = useState(null);
+  const [connectionError, setConnectionError] = useState(false);
   const [error, setError] = useState("");
 
-  const ids = [...new Set(
-    (Array.isArray(recordIds) ? recordIds : []).filter(
-      (id) => /^rec[a-zA-Z0-9]{14}$/.test(id) && id !== currentPostId
-    )
-  )];
-  const idsKey = ids.join(",");
+  const directIds = validRelatedIds(recordIds).filter((id) => id !== currentPostId);
+  const connectionKey = validRelatedIds(connectionIds).join(",");
 
+  // Resolve connection records first so the badge counts unique events.
   useEffect(() => {
-    if (!isOpen || !idsKey) return;
+    setConnections(null);
+    setConnectionError(false);
+    if (!connectionKey) return;
+    const controller = new AbortController();
+    fetchRelatedRecords(
+      "connections", connectionKey.split(","),
+      ["CONNECTION", "EVENTS", "CONNECTION TYPE", "CONNECTION NOTES", "SOURCES"],
+      controller.signal
+    ).then((data) => {
+      if (!controller.signal.aborted) setConnections(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) {
+        setConnectionError(true);
+        setConnections([]);
+      }
+    });
+    return () => controller.abort();
+  }, [connectionKey]);
+
+  const connectionMap = new Map();
+  for (const connection of connections || []) {
+    const linked = validRelatedIds(connection.fields?.EVENTS);
+    if (!linked.includes(currentPostId)) continue;
+    for (const id of linked) {
+      if (id === currentPostId) continue;
+      if (!connectionMap.has(id)) connectionMap.set(id, []);
+      connectionMap.get(id).push(connection);
+    }
+  }
+  const ids = [...new Set([...directIds, ...connectionMap.keys()])];
+  const idsKey = ids.join(",");
+  const resolving = Boolean(connectionKey) && connections === null;
+
+  // Load event titles and dates only when the panel is open.
+  useEffect(() => {
+    if (!isOpen || resolving || !idsKey) return;
     const controller = new AbortController();
     setError("");
     setRecords(null);
-
-    const fetchRelated = async () => {
-      try {
-        const linkedIds = idsKey.split(",");
-        const all = [];
-
-        // Fetch only the linked records, in batches of up to 50.
-        for (let i = 0; i < linkedIds.length; i += 50) {
-          const conditions = linkedIds.slice(i, i + 50).map(
-            (id) => `RECORD_ID()='${id}'`
-          );
-          const formula = conditions.length === 1
-            ? conditions[0]
-            : `OR(${conditions.join(",")})`;
-
-          const params = new URLSearchParams({
-            table: "events",
-            filterByFormula: formula,
-            pageSize: "100",
-          });
-
-          ["DATE", "Display Date", "EVENT"].forEach(
-            (field) => params.append("fields[]", field)
-          );
-
-          const res = await fetch(`/api/airtable?${params.toString()}`, {
-            signal: controller.signal,
-          });
-
-          if (!res.ok) throw new Error("Unable to load related events.");
-
-          const data = await res.json();
-          all.push(...(data.records || []));
-        }
-
-        all.sort((a, b) =>
-          (a.fields?.DATE || "9999").localeCompare(b.fields?.DATE || "9999")
-        );
-
-        if (!controller.signal.aborted) setRecords(all);
-      } catch {
-        if (!controller.signal.aborted) {
-          setError("Unable to load related events. Please try again.");
-        }
-      }
-    };
-
-    fetchRelated();
+    fetchRelatedRecords("events", idsKey.split(","),
+      ["DATE", "Display Date", "EVENT"], controller.signal
+    ).then((data) => {
+      data.sort((a, b) =>
+        (a.fields?.DATE || "9999").localeCompare(b.fields?.DATE || "9999")
+      );
+      if (!controller.signal.aborted) setRecords(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError("Unable to load related events. Please try again.");
+    });
     return () => controller.abort();
-  }, [isOpen, idsKey]);
+  }, [isOpen, resolving, idsKey]);
 
-  if (!ids.length) return null;
+  if (!ids.length && !resolving && !connectionError) return null;
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        aria-expanded={isOpen}
-        aria-controls="related-events-panel"
-        className="inline-flex items-center gap-2 rounded-full bg-[#eef0fb] border border-[#c5cae9] text-[#6b7db3] px-4 py-2 text-xs font-semibold shadow-sm hover:bg-[#dde2f5] transition-colors"
-      >
-        <span aria-hidden="true">🔗</span>
-        Related Events
-
-        <span className="bg-[#8a9ac7] text-white rounded-full px-2 py-0.5 text-[10px]">
-          {ids.length}
-        </span>
-
-        <span aria-hidden="true">
-          {isOpen ? "▴" : "▾"}
-        </span>
+      <button type="button" onClick={() => setIsOpen((prev) => !prev)}
+        aria-expanded={isOpen} aria-controls="related-events-panel"
+        className="inline-flex items-center gap-2 rounded-full bg-[#eef0fb] border border-[#c5cae9] text-[#6b7db3] px-4 py-2 text-xs font-semibold shadow-sm hover:bg-[#dde2f5] transition-colors">
+        <span aria-hidden="true">🔗</span> Related Events
+        {!resolving && !connectionError && (
+          <span className="bg-[#8a9ac7] text-white rounded-full px-2 py-0.5 text-[10px]">{ids.length}</span>
+        )}
+        <span aria-hidden="true">{isOpen ? "▴" : "▾"}</span>
       </button>
 
       {isOpen && (
-        <div
-          id="related-events-panel"
-          className="w-full order-last rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm"
-        >
-          <h2
-            className="text-xl font-semibold text-[#3d3051] mb-1"
-            style={{ fontFamily: '"Newsreader", Georgia, serif' }}
-          >
-            Explore related events
-          </h2>
+        <div id="related-events-panel"
+          className="w-full order-last rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm">
+          <h2 className="text-xl font-semibold text-[#3d3051] mb-1"
+            style={{ fontFamily: '"Newsreader", Georgia, serif' }}>Explore related events</h2>
+          <p className="text-xs text-[#6b7db3] mb-4">Discover other moments connected to this event.</p>
 
-          <p className="text-xs text-[#6b7db3] mb-4">
-            Discover other moments connected to this event.
-          </p>
-
-          {error ? (
-            <p className="text-sm text-[#8e3e3e]">{error}</p>
-          ) : records === null ? (
-            <p className="text-sm text-[#6b7db3]">
-              Loading related events...
-            </p>
-          ) : records.length === 0 ? (
-            <p className="text-sm text-[#6b7db3]">
-              No related events found.
-            </p>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {records.map((record) => (
-                <a
-                  key={record.id}
-                  href={`/post_details?id=${record.id}`}
-                  className="block text-left bg-white/80 border border-[#c5cae9] rounded-xl p-3 hover:shadow-md hover:border-[#8a9ac7] transition-all"
-                >
-                  <span className="inline-block rounded-full bg-[#e8ecf7] border border-[#c5cae9] text-[#6b7db3] text-[10px] font-semibold px-2 py-0.5 mb-2">
-                    {record.fields?.["Display Date"]?.trim() ||
-                      formatEventDate(record.fields?.DATE) || "Date unknown"}
-                  </span>
-
-                  <p className="text-[#3d3051] font-semibold text-sm leading-relaxed">
-                    <FormattedText text={record.fields?.EVENT || "Untitled Event"} />
-                  </p>
-
-                  <p className="text-xs text-[#6b7db3] mt-2">
-                    Explore event →
-                  </p>
-                </a>
-              ))}
-            </div>
-          )}
+          {connectionError && <p className="text-sm text-[#8e3e3e] mb-3">Some connection details could not be loaded. Refresh to retry.</p>}
+          {error ? <p className="text-sm text-[#8e3e3e]">{error}</p> :
+            resolving || (ids.length > 0 && records === null) ? (
+              <p className="text-sm text-[#6b7db3]">Loading related events...</p>
+            ) : !ids.length || !records?.length ? (
+              <p className="text-sm text-[#6b7db3]">No related events found.</p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {records.map((record) => (
+                  <div key={record.id} className="bg-white/80 border border-[#c5cae9] rounded-xl p-3 hover:shadow-md transition-all">
+                    <a href={`/post_details?id=${record.id}`} className="block group">
+                      <span className="inline-block rounded-full bg-[#e8ecf7] border border-[#c5cae9] text-[#6b7db3] text-[10px] font-semibold px-2 py-0.5 mb-2">
+                        {record.fields?.["Display Date"]?.trim() || formatEventDate(record.fields?.DATE) || "Date unknown"}
+                      </span>
+                      <p className="text-[#3d3051] font-semibold text-sm leading-relaxed group-hover:underline">
+                        <FormattedText text={record.fields?.EVENT || "Untitled Event"} />
+                      </p>
+                    </a>
+                    {(connectionMap.get(record.id) || []).map((connection) => {
+                      const f = connection.fields || {};
+                      const types = Array.isArray(f["CONNECTION TYPE"]) ? f["CONNECTION TYPE"] : [f["CONNECTION TYPE"]].filter(Boolean);
+                      const sources = [...new Set(String(f.SOURCES || "").split(/\s*\|\|\s*|\r?\n/).map(s => s.trim()).filter(s => {
+                        try { return ["http:", "https:"].includes(new URL(s).protocol); }
+                        catch { return false; }
+                      }))];
+                      return (
+                        <div key={connection.id} className="mt-3 pt-3 border-t border-[#e8ecf7]">
+                          <div className="flex flex-wrap gap-1.5 mb-2">
+                            {(types.length ? types : [f.CONNECTION || "Connection"]).map((type) => (
+                              <span key={type} className="rounded-full bg-[#f3e7ed] text-[#8e3e3e] px-2 py-1 text-[11px] font-semibold">{type}</span>
+                            ))}
+                          </div>
+                          {f["CONNECTION NOTES"] && <p className="text-sm text-[#3d3051] leading-relaxed whitespace-pre-line">{f["CONNECTION NOTES"]}</p>}
+                          {sources.length > 0 && <div className="flex flex-wrap gap-2 mt-2">
+                            {sources.map((url, index) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#6b7db3] underline">Source {index + 1} ↗</a>)}
+                          </div>}
+                        </div>
+                      );
+                    })}
+                    <a href={`/post_details?id=${record.id}`} className="block text-xs text-[#6b7db3] mt-3 hover:underline">Explore event →</a>
+                  </div>
+                ))}
+              </div>
+            )}
         </div>
       )}
     </>
   );
 }
+
+
 
 export default function PostDetailBody() {
 
