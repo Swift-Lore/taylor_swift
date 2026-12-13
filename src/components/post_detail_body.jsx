@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
+import DateCalculatorModal from "./DateCalculatorModal";
+import { calculateDateDifference, normalizeCalculatorDate } from "../lib/dateDifference";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import "./post_detail_body.css";
@@ -217,7 +220,7 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
   )
 
   return (
-        <>
+    <>
 
       {/* Nearby Events toggle */}
       <button
@@ -244,7 +247,7 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
       {/* Expanded nearby events */}
       {isOpen && (
         <div
-                    id="nearby-events-panel"
+          id="nearby-events-panel"
           className="w-full order-last rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm"
         >
           <h2
@@ -318,7 +321,6 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
         </div>
       )}
 
-    
     </>
   )
 }
@@ -350,7 +352,35 @@ async function fetchRelatedRecords(table, ids, fields, signal) {
   return all;
 }
 
-function RelatedEvents({ recordIds, connectionIds, currentPostId }) {
+function getRelatedTime(currentDate, relatedDate, currentDisplayDate, relatedDisplayDate) {
+  // Display Date is an override used for approximate/uncertain dates.
+  if (currentDisplayDate?.trim() || relatedDisplayDate?.trim()) return null;
+  const current = normalizeCalculatorDate(currentDate);
+  const related = normalizeCalculatorDate(relatedDate);
+  const result = calculateDateDifference(current, related);
+  if (!result) return null;
+  const { years, months } = result.ymd;
+  const days = Math.abs(result.totalDays);
+  const count = Math.abs(years) || Math.abs(months) || days;
+  const unit = years ? "year" : months ? "month" : "day";
+  const label = days === 0 ? "Same day" :
+    `${count} ${unit}${count === 1 ? "" : "s"} ${result.isReversed ? "earlier" : "later"}`;
+  return { label, start: result.isReversed ? related : current,
+    end: result.isReversed ? current : related };
+}
+
+function connectionSourceName(url) {
+  const host = new URL(url).hostname.replace(/^www\./i, "");
+  if (/(^|\.)reddit\.com$/i.test(host) || host === "redd.it") return "Reddit";
+  if (/(^|\.)(x|twitter)\.com$/i.test(host) || host === "t.co") return "X";
+  if (/(^|\.)instagram\.com$/i.test(host)) return "Instagram";
+  if (/(^|\.)tiktok\.com$/i.test(host)) return "TikTok";
+  if (/(^|\.)youtube\.com$/i.test(host) || host === "youtu.be") return "YouTube";
+  return host;
+}
+
+function RelatedEvents({ recordIds, connectionIds, currentPostId, currentDate, currentDisplayDate }) {
+  const [dateComparison, setDateComparison] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
   const [connections, setConnections] = useState(null);
   const [records, setRecords] = useState(null);
@@ -418,7 +448,7 @@ function RelatedEvents({ recordIds, connectionIds, currentPostId }) {
 
   return (
     <>
-      <button type="button" onClick={() => setIsOpen((prev) => !prev)}
+      <button type="button" onClick={() => { setIsOpen((prev) => !prev); setDateComparison(null); }}
         aria-expanded={isOpen} aria-controls="related-events-panel"
         className="inline-flex items-center gap-2 rounded-full bg-[#eef0fb] border border-[#c5cae9] text-[#6b7db3] px-4 py-2 text-xs font-semibold shadow-sm hover:bg-[#dde2f5] transition-colors">
         <span aria-hidden="true">🔗</span> Related Events
@@ -431,9 +461,8 @@ function RelatedEvents({ recordIds, connectionIds, currentPostId }) {
       {isOpen && (
         <div id="related-events-panel"
           className="w-full order-last rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm">
-          <h2 className="text-xl font-semibold text-[#3d3051] mb-1"
-            style={{ fontFamily: '"Newsreader", Georgia, serif' }}>Explore related events</h2>
-          <p className="text-xs text-[#6b7db3] mb-4">Discover other moments connected to this event.</p>
+          <h2 className="text-xl font-semibold text-[#3d3051] mb-4"
+            style={{ fontFamily: '"Newsreader", Georgia, serif' }}>Connecting the dots</h2>
 
           {connectionError && <p className="text-sm text-[#8e3e3e] mb-3">Some connection details could not be loaded. Refresh to retry.</p>}
           {error ? <p className="text-sm text-[#8e3e3e]">{error}</p> :
@@ -443,12 +472,24 @@ function RelatedEvents({ recordIds, connectionIds, currentPostId }) {
               <p className="text-sm text-[#6b7db3]">No related events found.</p>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {records.map((record) => (
+                {records.map((record) => {
+                  const timing = getRelatedTime(currentDate, record.fields?.DATE,
+                    currentDisplayDate, record.fields?.["Display Date"]);
+                  return (
                   <div key={record.id} className="bg-white/80 border border-[#c5cae9] rounded-xl p-3 hover:shadow-md transition-all">
-                    <a href={`/post_details?id=${record.id}`} className="block group">
-                      <span className="inline-block rounded-full bg-[#e8ecf7] border border-[#c5cae9] text-[#6b7db3] text-[10px] font-semibold px-2 py-0.5 mb-2">
+                    <div className="flex flex-wrap items-center gap-2 mb-2">
+                      <span className="inline-block rounded-full bg-[#e8ecf7] border border-[#c5cae9] text-[#6b7db3] text-[10px] font-semibold px-2 py-0.5">
                         {record.fields?.["Display Date"]?.trim() || formatEventDate(record.fields?.DATE) || "Date unknown"}
                       </span>
+                      {timing && (
+                        <button type="button" onClick={() => setDateComparison(timing)}
+                          className="inline-flex items-center gap-1 text-xs text-[#8e3e3e] underline hover:text-[#6b7db3]"
+                          title="Open date calculator" aria-label={`${timing.label} — open date calculator`}>
+                          <span aria-hidden="true">🧮</span> {timing.label}
+                        </button>
+                      )}
+                    </div>
+                    <a href={`/post_details?id=${record.id}`} className="block group">
                       <p className="text-[#3d3051] font-semibold text-sm leading-relaxed group-hover:underline">
                         <FormattedText text={record.fields?.EVENT || "Untitled Event"} />
                       </p>
@@ -469,26 +510,33 @@ function RelatedEvents({ recordIds, connectionIds, currentPostId }) {
                           </div>
                           {f["CONNECTION NOTES"] && <p className="text-sm text-[#3d3051] leading-relaxed whitespace-pre-line">{f["CONNECTION NOTES"]}</p>}
                           {sources.length > 0 && <div className="flex flex-wrap gap-2 mt-2">
-                            {sources.map((url, index) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#6b7db3] underline">Source {index + 1} ↗</a>)}
+                            {sources.map((url) => <a key={url} href={url} target="_blank" rel="noopener noreferrer" className="text-xs text-[#6b7db3] underline">{connectionSourceName(url)} ↗</a>)}
                           </div>}
                         </div>
                       );
                     })}
-                    <a href={`/post_details?id=${record.id}`} className="block text-xs text-[#6b7db3] mt-3 hover:underline">Explore event →</a>
+                    <a href={`/post_details?id=${record.id}`} className="block text-xs text-[#6b7db3] mt-3 hover:underline">View event →</a>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
         </div>
+      )}
+      {dateComparison && createPortal(
+        <DateCalculatorModal
+          key={`${dateComparison.start}-${dateComparison.end}`}
+          initialStartDate={dateComparison.start}
+          initialEndDate={dateComparison.end}
+          onClose={() => setDateComparison(null)}
+        />,
+        document.body
       )}
     </>
   );
 }
 
-
-
 export default function PostDetailBody() {
-
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -870,9 +918,10 @@ const twitterUrls = event?.TWITTER
       approximateDate={event["Display Date"]?.trim()}
     />
   )}
-
-    <RelatedEvents
+  <RelatedEvents
     key={`related-${postId}`}
+    currentDate={event.DATE}
+    currentDisplayDate={event["Display Date"]}
     recordIds={event["RELATED EVENTS"]}
     connectionIds={[
       ...(Array.isArray(event["CONNECTIONS"]) ? event["CONNECTIONS"] : []),
