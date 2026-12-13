@@ -323,7 +323,7 @@ function NearbyEvents({ eventDate, currentPostId, approximateDate }) {
   )
 }
 
-function RelatedEvents({ recordIds, currentPostId }) {
+export default function PostDetailBody() {
   const [isOpen, setIsOpen] = useState(false);
   const [records, setRecords] = useState(null);
   const [error, setError] = useState("");
