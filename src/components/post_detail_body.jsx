@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
+import { Sparkles, Link2, ChevronUp, ChevronDown } from "lucide-react";
 import DateCalculatorModal from "./DateCalculatorModal";
 import { calculateDateDifference, normalizeCalculatorDate } from "../lib/dateDifference";
 import { useNavigate, useLocation, Link } from "react-router-dom";
@@ -379,37 +380,34 @@ function connectionSourceName(url) {
   return host;
 }
 
-function RelatedEvents({ recordIds, connectionIds, currentPostId, currentDate, currentDisplayDate }) {
+function RelatedEvents({ recordIds, connectionIds, currentPostId, currentDate, currentDisplayDate, jumpToConnections }) {
   const [dateComparison, setDateComparison] = useState(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const [connections, setConnections] = useState(null);
-  const [records, setRecords] = useState(null);
-  const [connectionError, setConnectionError] = useState(false);
-  const [error, setError] = useState("");
+  const [relatedOpen, setRelatedOpen] = useState(false);
+  const [featuredOpen, setFeaturedOpen] = useState(true);
+  const [connectionResult, setConnectionResult] = useState(null);
+  const [eventResult, setEventResult] = useState(null);
+  const [connectionRetry, setConnectionRetry] = useState(0);
+  const [eventRetry, setEventRetry] = useState(0);
 
   const directIds = validRelatedIds(recordIds).filter((id) => id !== currentPostId);
   const connectionKey = validRelatedIds(connectionIds).join(",");
+  const resolving = Boolean(connectionKey) && connectionResult?.key !== connectionKey;
+  const connections = connectionResult?.key === connectionKey ? connectionResult.data : [];
+  const connectionError = Boolean(connectionKey) && connectionResult?.key === connectionKey && connectionResult.error;
 
-  // Resolve connection records first so the badge counts unique events.
   useEffect(() => {
-    setConnections(null);
-    setConnectionError(false);
     if (!connectionKey) return;
     const controller = new AbortController();
-    fetchRelatedRecords(
-      "connections", connectionKey.split(","),
+    fetchRelatedRecords("connections", connectionKey.split(","),
       ["CONNECTION", "EVENTS", "CONNECTION TYPE", "CONNECTION NOTES", "SOURCES"],
       controller.signal
     ).then((data) => {
-      if (!controller.signal.aborted) setConnections(data);
+      if (!controller.signal.aborted) setConnectionResult({ key: connectionKey, data, error: false });
     }).catch(() => {
-      if (!controller.signal.aborted) {
-        setConnectionError(true);
-        setConnections([]);
-      }
+      if (!controller.signal.aborted) setConnectionResult({ key: connectionKey, data: [], error: true });
     });
     return () => controller.abort();
-  }, [connectionKey]);
+  }, [connectionKey, connectionRetry]);
 
   const connectionMap = new Map();
   for (const connection of connections || []) {
@@ -421,62 +419,60 @@ function RelatedEvents({ recordIds, connectionIds, currentPostId, currentDate, c
       connectionMap.get(id).push(connection);
     }
   }
-  const ids = [...new Set([...directIds, ...connectionMap.keys()])];
-  const idsKey = ids.join(",");
-  const resolving = Boolean(connectionKey) && connections === null;
+  const featuredIds = [...connectionMap.keys()];
+  const ordinaryIds = directIds.filter((id) => !connectionMap.has(id));
+  const types = [...new Set(featuredIds.flatMap((id) => connectionMap.get(id)).flatMap((connection) => {
+    const value = connection.fields?.["CONNECTION TYPE"];
+    return Array.isArray(value) ? value : [value].filter(Boolean);
+  }))];
 
-  // Load event titles and dates only when the panel is open.
+  // Fetch the featured and/or ordinary event cards only when needed.
+  const activeIds = [...new Set([
+    ...(featuredOpen ? featuredIds : []),
+    ...(relatedOpen && !resolving ? ordinaryIds : []),
+  ])].sort();
+  const activeKey = activeIds.join(",");
+
   useEffect(() => {
-    if (!isOpen || resolving || !idsKey) return;
+    if (!activeKey) return;
     const controller = new AbortController();
-    setError("");
-    setRecords(null);
-    fetchRelatedRecords("events", idsKey.split(","),
-      ["DATE", "Display Date", "EVENT"], controller.signal
-    ).then((data) => {
-      data.sort((a, b) =>
-        (a.fields?.DATE || "9999").localeCompare(b.fields?.DATE || "9999")
-      );
-      if (!controller.signal.aborted) setRecords(data);
-    }).catch(() => {
-      if (!controller.signal.aborted) setError("Unable to load related events. Please try again.");
-    });
+    fetchRelatedRecords("events", activeKey.split(","), ["DATE", "Display Date", "EVENT"], controller.signal)
+      .then((data) => {
+        data.sort((a, b) => (a.fields?.DATE || "9999").localeCompare(b.fields?.DATE || "9999"));
+        if (!controller.signal.aborted) setEventResult({ key: activeKey, data, error: false });
+      }).catch(() => {
+        if (!controller.signal.aborted) setEventResult({ key: activeKey, data: [], error: true });
+      });
     return () => controller.abort();
-  }, [isOpen, resolving, idsKey]);
+  }, [activeKey, eventRetry]);
 
-  if (!ids.length && !resolving && !connectionError) return null;
+  // A timeline sparkle opens this section rather than the top of the page.
+  useEffect(() => {
+    if (!jumpToConnections || !connectionKey) return;
+    setFeaturedOpen(true);
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("connecting-the-dots")?.scrollIntoView({ block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [jumpToConnections, connectionKey]);
 
-  return (
-    <>
-      <button type="button" onClick={() => { setIsOpen((prev) => !prev); setDateComparison(null); }}
-        aria-expanded={isOpen} aria-controls="related-events-panel"
-        className="inline-flex items-center gap-2 rounded-full bg-[#eef0fb] border border-[#c5cae9] text-[#6b7db3] px-4 py-2 text-xs font-semibold shadow-sm hover:bg-[#dde2f5] transition-colors">
-        <span aria-hidden="true">🔗</span> Related Events
-        {!resolving && !connectionError && (
-          <span className="bg-[#8a9ac7] text-white rounded-full px-2 py-0.5 text-[10px]">{ids.length}</span>
-        )}
-        <span aria-hidden="true">{isOpen ? "▴" : "▾"}</span>
-      </button>
-
-      {isOpen && (
-        <div id="related-events-panel"
-          className="w-full order-last rounded-2xl bg-white/60 border border-[#c5cae9] p-4 md:p-5 shadow-sm">
-          <h2 className="text-xl font-semibold text-[#3d3051] mb-4"
-            style={{ fontFamily: '"Newsreader", Georgia, serif' }}>Connecting the dots</h2>
-
-          {connectionError && <p className="text-sm text-[#8e3e3e] mb-3">Some connection details could not be loaded. Refresh to retry.</p>}
-          {error ? <p className="text-sm text-[#8e3e3e]">{error}</p> :
-            resolving || (ids.length > 0 && records === null) ? (
-              <p className="text-sm text-[#6b7db3]">Loading related events...</p>
-            ) : !ids.length || !records?.length ? (
-              <p className="text-sm text-[#6b7db3]">No related events found.</p>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {records.map((record) => {
+  const renderCards = (sectionIds, featured) => {
+    const sectionRecords = eventResult?.key === activeKey
+      ? eventResult.data.filter((record) => sectionIds.includes(record.id)) : [];
+    if (eventResult?.key !== activeKey) return <p className="text-sm text-[#6b7db3]">Loading events...</p>;
+    if (eventResult.error) return (
+      <p className="text-sm text-[#8e3e3e]">Unable to load events. {" "}
+        <button type="button" className="underline" onClick={() => { setEventResult(null); setEventRetry((n) => n + 1); }}>Try again</button>
+      </p>
+    );
+    if (!sectionRecords.length) return <p className="text-sm text-[#6b7db3]">No related events found.</p>;
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {sectionRecords.map((record) => {
                   const timing = getRelatedTime(currentDate, record.fields?.DATE,
                     currentDisplayDate, record.fields?.["Display Date"]);
                   return (
-                  <div key={record.id} className="bg-white/80 border border-[#c5cae9] rounded-xl p-3 hover:shadow-md transition-all">
+                  <div key={record.id} className={`bg-white/90 border ${featured ? "border-[#d4a9b8]" : "border-[#c5cae9]"} rounded-xl p-3 hover:shadow-md transition-all`}>
                     <div className="flex flex-wrap items-center gap-2 mb-2">
                       <span className="inline-block rounded-full bg-[#e8ecf7] border border-[#c5cae9] text-[#6b7db3] text-[10px] font-semibold px-2 py-0.5">
                         {record.fields?.["Display Date"]?.trim() || formatEventDate(record.fields?.DATE) || "Date unknown"}
@@ -519,9 +515,54 @@ function RelatedEvents({ recordIds, connectionIds, currentPostId, currentDate, c
                   </div>
                   );
                 })}
-              </div>
-            )}
-        </div>
+      </div>
+    );
+  };
+
+  const showFeatured = resolving || connectionError || featuredIds.length > 0;
+  const featuredSummary = resolving ? "Finding connections..." : connectionError ? "Connection details unavailable" :
+    `${featuredIds.length} connected ${featuredIds.length === 1 ? "event" : "events"}${types.length ? ` · ${types.join(", ")}` : ""}`;
+
+  return (
+    <>
+      {showFeatured && (
+        <section id="connecting-the-dots" className="w-full scroll-mt-28 rounded-2xl bg-[#f9edf1] border border-[#d4a9b8] shadow-sm overflow-hidden">
+          <button type="button" aria-expanded={featuredOpen} aria-controls="connections-panel"
+            onClick={() => setFeaturedOpen((open) => !open)}
+            className="w-full flex items-center gap-3 p-4 text-left text-[#984a65] hover:bg-[#f4e2e9] transition-colors">
+            <Sparkles className="w-6 h-6 shrink-0" aria-hidden="true" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-xl font-semibold" style={{ fontFamily: '"Newsreader", Georgia, serif' }}>Connecting the dots</span>
+              <span className="block text-xs mt-1 break-words">{featuredSummary}</span>
+            </span>
+            {featuredOpen ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+          </button>
+          {featuredOpen && (
+            <div id="connections-panel" className="px-4 pb-4 md:px-5 md:pb-5">
+              {resolving ? <p className="text-sm text-[#984a65]">Loading connections...</p> : connectionError ? (
+                <p className="text-sm text-[#984a65]">Unable to load connection details. {" "}
+                  <button type="button" className="underline" onClick={() => { setConnectionResult(null); setConnectionRetry((n) => n + 1); }}>Try again</button>
+                </p>
+              ) : renderCards(featuredIds, true)}
+            </div>
+          )}
+        </section>
+      )}
+
+      {!resolving && ordinaryIds.length > 0 && (
+        <section className="w-full rounded-2xl bg-[#f5f2f8] border border-[#cbc0d9] shadow-sm overflow-hidden">
+          <button type="button" aria-expanded={relatedOpen} aria-controls="related-events-panel"
+            onClick={() => setRelatedOpen((open) => !open)}
+            className="w-full flex items-center gap-3 p-4 text-left text-[#65547d] hover:bg-[#ece7f3] transition-colors">
+            <Link2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1 min-w-0">
+              <span className="block text-base font-semibold">Related Events</span>
+              <span className="block text-xs mt-1 text-[#77638e]">{ordinaryIds.length} {featuredIds.length ? "additional " : ""}{ordinaryIds.length === 1 ? "event" : "events"} in the timeline</span>
+            </span>
+            {relatedOpen ? <ChevronUp className="w-4 h-4 shrink-0" /> : <ChevronDown className="w-4 h-4 shrink-0" />}
+          </button>
+          {relatedOpen && <div id="related-events-panel" className="px-4 pb-4 md:px-5 md:pb-5">{renderCards(ordinaryIds, false)}</div>}
+        </section>
       )}
       {dateComparison && createPortal(
         <DateCalculatorModal
@@ -918,10 +959,13 @@ const twitterUrls = event?.TWITTER
       approximateDate={event["Display Date"]?.trim()}
     />
   )}
+</div>
+<div className="mt-3 flex flex-col gap-3 empty:hidden">
   <RelatedEvents
     key={`related-${postId}`}
     currentDate={event.DATE}
     currentDisplayDate={event["Display Date"]}
+    jumpToConnections={location.hash === "#connecting-the-dots"}
     recordIds={event["RELATED EVENTS"]}
     connectionIds={[
       ...(Array.isArray(event["CONNECTIONS"]) ? event["CONNECTIONS"] : []),
