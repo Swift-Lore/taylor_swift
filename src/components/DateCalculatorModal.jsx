@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react"
 import { Button } from "./ui/Button"
+import { calculateDateDifference, normalizeCalculatorDate, toDateUTC, addYearsUTC, addMonthsUTC, diffDaysUTC } from "../lib/dateDifference"
 
-export default function DateCalculatorModal({ onClose }) {
+export default function DateCalculatorModal({ onClose, initialStartDate = "", initialEndDate = "" }) {
   useEffect(() => {
     // Store original overflow value
     const originalStyle = window.getComputedStyle(document.body).overflow
@@ -24,8 +25,8 @@ export default function DateCalculatorModal({ onClose }) {
   const [includeEndDate, setIncludeEndDate] = useState(false)
 
   // --- Between dates state ---
-  const [startBetween, setStartBetween] = useState("")
-  const [endBetween, setEndBetween] = useState("")
+  const [startBetween, setStartBetween] = useState(() => normalizeCalculatorDate(initialStartDate))
+  const [endBetween, setEndBetween] = useState(() => normalizeCalculatorDate(initialEndDate))
 
   // --- Add/Subtract state ---
   const [baseDate, setBaseDate] = useState(() => {
@@ -41,13 +42,6 @@ export default function DateCalculatorModal({ onClose }) {
   const [deltaDays, setDeltaDays] = useState("")
 
   // --- helpers (UTC-safe to prevent off-by-one bugs) ---
-  const toDateUTC = (yyyyMMdd) => {
-    if (!yyyyMMdd) return null
-    const [y, m, d] = yyyyMMdd.split("-").map(Number)
-    if (!y || !m || !d) return null
-    return new Date(Date.UTC(y, m - 1, d))
-  }
-
   const formatMMDDYYYY = (dateObj) => {
     if (!dateObj) return ""
     const m = String(dateObj.getUTCMonth() + 1).padStart(2, "0")
@@ -63,38 +57,8 @@ export default function DateCalculatorModal({ onClose }) {
     ).padStart(2, "0")}`
   }
 
-  const lastDayOfMonthUTC = (year, monthIndex0) =>
-    new Date(Date.UTC(year, monthIndex0 + 1, 0)).getUTCDate()
-
-  const addYearsUTC = (dateObj, yearsToAdd) => {
-    const y = dateObj.getUTCFullYear()
-    const m = dateObj.getUTCMonth()
-    const d = dateObj.getUTCDate()
-    const newY = y + yearsToAdd
-    const maxD = lastDayOfMonthUTC(newY, m)
-    return new Date(Date.UTC(newY, m, Math.min(d, maxD)))
-  }
-
-  const addMonthsUTC = (dateObj, monthsToAdd) => {
-    const y = dateObj.getUTCFullYear()
-    const m = dateObj.getUTCMonth()
-    const d = dateObj.getUTCDate()
-
-    const total = m + monthsToAdd
-    const newY = y + Math.floor(total / 12)
-    const newM = ((total % 12) + 12) % 12
-
-    const maxD = lastDayOfMonthUTC(newY, newM)
-    return new Date(Date.UTC(newY, newM, Math.min(d, maxD)))
-  }
-
   const addDaysUTC = (dateObj, daysToAdd) =>
     new Date(dateObj.getTime() + daysToAdd * 24 * 60 * 60 * 1000)
-
-  const diffDaysUTC = (a, b) => {
-    const msPerDay = 24 * 60 * 60 * 1000
-    return Math.round((b.getTime() - a.getTime()) / msPerDay)
-  }
 
   const calcAddSubtract = () => {
     const base = toDateUTC(baseDate)
@@ -113,76 +77,7 @@ export default function DateCalculatorModal({ onClose }) {
     return { base, out, totalDayShift: diffDaysUTC(base, out) }
   }
 
-  const calcBetween = () => {
-    const start = toDateUTC(startBetween)
-    const end = toDateUTC(endBetween)
-    if (!start || !end) return null
-
-    // Check if end comes before start (negative days)
-    const isReversed = end.getTime() < start.getTime()
-    
-    // Always calculate from earlier to later date
-    const earlier = isReversed ? end : start
-    const later = isReversed ? start : end
-
-    const totalDaysExclusive = diffDaysUTC(earlier, later)
-    const totalDays = totalDaysExclusive + (includeEndDate ? 1 : 0)
-    
-    // Apply negative sign if dates are reversed
-    const finalTotalDays = isReversed ? -totalDays : totalDays
-
-    // ---- Years-only breakdown (years + remaining days, ignoring months) ----
-let yCursor = new Date(earlier.getTime())
-let yOnlyYears = 0
-while (addYearsUTC(yCursor, 1).getTime() <= later.getTime()) {
-  yCursor = addYearsUTC(yCursor, 1)
-  yOnlyYears += 1
-}
-const yOnlyDays = diffDaysUTC(yCursor, later)
-
-// ---- Your existing Years+Months+Days breakdown (ymd) ----
-let cursor = new Date(earlier.getTime())
-
-let years = 0
-while (addYearsUTC(cursor, 1).getTime() <= later.getTime()) {
-  cursor = addYearsUTC(cursor, 1)
-  years += 1
-}
-
-let months = 0
-while (addMonthsUTC(cursor, 1).getTime() <= later.getTime()) {
-  cursor = addMonthsUTC(cursor, 1)
-  months += 1
-}
-
-const days = diffDaysUTC(cursor, later)
-    
-    // Apply negative sign to all components if dates are reversed
-    const finalYears = isReversed ? -years : years
-    const finalMonths = isReversed ? -months : months
-    const finalDays = isReversed ? -days : days
-    const totalMonths = years * 12 + months
-    const finalTotalMonths = isReversed ? -totalMonths : totalMonths
-
-    return {
-  start,
-  end,
-  isReversed,
-  earlier,
-  later,
-  totalDays: finalTotalDays,
-
-  // years-only row should be years + remaining days (ignoring months)
-  yOnly: {
-    years: isReversed ? -yOnlyYears : yOnlyYears,
-    days:  isReversed ? -yOnlyDays  : yOnlyDays,
-  },
-
-  // your existing breakdowns
-  ymd: { years: finalYears, months: finalMonths, days: finalDays },
-  md:  { months: finalTotalMonths, days: finalDays },
-}
-  }
+  const calcBetween = () => calculateDateDifference(startBetween, endBetween, includeEndDate)
 
   // Function to swap start and end dates
   const swapDates = () => {
