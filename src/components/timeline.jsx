@@ -2,7 +2,7 @@
 
 import RecentEvents from "./RecentEvents"
 import FormattedText from "./FormattedText"
-import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock, HelpCircle } from "lucide-react"
+import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock, HelpCircle, Sparkles } from "lucide-react"
 import { Button } from "./ui/Button"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
 import { useEffect, useState } from "react"
@@ -818,12 +818,18 @@ const TimelineCard = ({ record, index }) => {
   const rawHolidayTags = parseHolidayTags(record?.fields?.HOLIDAYS)
   const holidayTags = rawHolidayTags.filter((tag) => !isGlobalHolidayName(tag))
   const hasHoliday = holidayTags.length > 0
+  const connectionCount = new Set([
+    ...(Array.isArray(record.fields?.CONNECTIONS) ? record.fields.CONNECTIONS : []),
+    ...(Array.isArray(record.fields?.["EVENT CONNECTIONS"]) ? record.fields["EVENT CONNECTIONS"] : []),
+  ].filter((id) => typeof id === "string" && /^rec[a-zA-Z0-9]{14}$/.test(id))).size;
 
   return (
+    <div className="relative" style={{ marginTop: index === 0 ? "17px" : "43px" }}>
+      <div className="bg-gradient-to-br from-[#fce0e0] to-[#f8d7da] rounded-[13px] shadow-lg border border-[#e8c5c8] p-1">
+        <div className="bg-white/80 backdrop-blur-sm rounded-[10px] p-3 border border-[#f0d0d3] relative">
     <Link
       to={`/post_details?id=${record.id}`}
-      className="block relative hover:opacity-95 transition-opacity timeline-card"
-      style={{ marginTop: index === 0 ? "17px" : "43px" }}
+      className="block hover:opacity-95 transition-opacity timeline-card"
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
       onClick={handleCardClick}
@@ -841,9 +847,6 @@ onContextMenu={() => {
   }, 0)
 }}
     >
-      <div className="relative">
-        <div className="bg-gradient-to-br from-[#fce0e0] to-[#f8d7da] rounded-[13px] shadow-lg border border-[#e8c5c8] p-1">
-          <div className="bg-white/80 backdrop-blur-sm rounded-[10px] p-3 border border-[#f0d0d3] relative">
             {/* Top date pill - not selectable */}
 {approximateDate ? (
   <div className="flex justify-center mb-2">
@@ -942,10 +945,19 @@ onContextMenu={() => {
                   </div>
                 )}
             </div>
+    </Link>
+    {connectionCount > 0 && (
+      <Link
+        to={`/post_details?id=${record.id}#connecting-the-dots`}
+        className="flex w-fit max-w-full mx-auto mt-3 items-center justify-center gap-1.5 rounded-full border border-[#d4a9b8] bg-[#f9edf1] px-3 py-1.5 text-xs font-semibold text-[#984a65] hover:bg-[#f1dce5] transition-colors"
+      >
+        <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+        <span>Connecting the dots · {connectionCount} {connectionCount === 1 ? "connection" : "connections"}</span>
+      </Link>
+    )}
           </div>
         </div>
       </div>
-    </Link>
   )
 }
 const confirmedYearMap = new Map()
