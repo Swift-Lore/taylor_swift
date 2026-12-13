@@ -2,16 +2,17 @@
 
 import RecentEvents from "./RecentEvents"
 import FormattedText from "./FormattedText"
-import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock, HelpCircle, Sparkles } from "lucide-react"
+import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock, HelpCircle, Sparkles, ChevronDown, Calculator } from "lucide-react"
 import { Button } from "./ui/Button"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import axios from "axios"
 import "./timeline.css"
 import { SITE_UPDATES } from "./site-updates"
 import AdSlot from "./adslot"
 import DateCalculatorModal from "./DateCalculatorModal";
 import DateToolsModal from "./DateToolsModal";
+import { normalizeCalculatorDate } from "../lib/dateDifference";
 
 
 // ===== Toronto Theory Alternate Timeline (helper) =====
@@ -208,8 +209,31 @@ const approximateRecords = allRecords.filter(
   const [currentYear, setCurrentYear] = useState(initialDate.getFullYear());
   const displayDate = new Date(currentYear, currentMonth - 1, currentDay)
   const [showTNInfo, setShowTNInfo] = useState(false)
-const [showDateCalc, setShowDateCalc] = useState(false)
-const [showDateTools, setShowDateTools] = useState(false)
+const [dateCalcStart, setDateCalcStart] = useState(null)
+const [dateToolsTab, setDateToolsTab] = useState(null)
+const [dateMenuOpen, setDateMenuOpen] = useState(false)
+const dateMenuRef = useRef(null)
+const dateMenuButtonRef = useRef(null)
+const selectedDateISO = `${currentYear}-${String(currentMonth).padStart(2, "0")}-${String(currentDay).padStart(2, "0")}`
+
+useEffect(() => {
+  if (!dateMenuOpen) return
+  const handleOutside = (event) => {
+    if (!dateMenuRef.current?.contains(event.target)) setDateMenuOpen(false)
+  }
+  const handleEscape = (event) => {
+    if (event.key === "Escape") {
+      setDateMenuOpen(false)
+      dateMenuButtonRef.current?.focus()
+    }
+  }
+  document.addEventListener("pointerdown", handleOutside)
+  document.addEventListener("keydown", handleEscape)
+  return () => {
+    document.removeEventListener("pointerdown", handleOutside)
+    document.removeEventListener("keydown", handleEscape)
+  }
+}, [dateMenuOpen])
 const [isInitialLoad, setIsInitialLoad] = useState(true)
 const [mobileView, setMobileView] = useState("today")
 
@@ -768,6 +792,7 @@ const handlePreviousDay = () => {
 // ===== Card component =====
 const TimelineCard = ({ record, index }) => {
   const approximateDate = record.fields?.["Display Date"]?.trim()
+  const exactDate = approximateDate ? "" : normalizeCalculatorDate(record.fields?.DATE)
   const handleTagClick = (e, keyword) => {
     e.preventDefault()
     e.stopPropagation()
@@ -827,6 +852,18 @@ const TimelineCard = ({ record, index }) => {
     <div className="relative" style={{ marginTop: index === 0 ? "17px" : "43px" }}>
       <div className="bg-gradient-to-br from-[#fce0e0] to-[#f8d7da] rounded-[13px] shadow-lg border border-[#e8c5c8] p-1">
         <div className="bg-white/80 backdrop-blur-sm rounded-[10px] p-3 border border-[#f0d0d3] relative">
+          {exactDate && (
+            <button
+              type="button"
+              onClick={() => setDateCalcStart(exactDate)}
+              aria-label={`Calculate from ${formatDate(exactDate)}`}
+              title="Open Date Calculator"
+              className="absolute -top-2.5 left-1/2 -translate-x-1/2 -translate-y-1/4 border border-[#8e3e3e] bg-white rounded-full px-3 py-1 text-sm text-[#8e3e3e] font-semibold shadow-md z-10 min-w-[150px] flex items-center justify-center gap-1.5 whitespace-nowrap hover:bg-[#f9edf1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors"
+            >
+              <Calculator size={13} aria-hidden="true" />
+              {formatDate(exactDate)}
+            </button>
+          )}
     <Link
       to={`/post_details?id=${record.id}`}
       className="block hover:opacity-95 transition-opacity timeline-card"
@@ -847,18 +884,16 @@ onContextMenu={() => {
   }, 0)
 }}
     >
-            {/* Top date pill - not selectable */}
+            {/* Approximate dates are not calculator inputs */}
 {approximateDate ? (
   <div className="flex justify-center mb-2">
     <span className="border border-[#c5cae9] bg-[#eef0fb] rounded-xl px-3 py-1 text-sm text-[#6b7db3] font-semibold shadow-sm max-w-full text-center no-text-highlight">
       {approximateDate}
     </span>
   </div>
-) : (
-  <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 -translate-y-1/4 border border-[#8e3e3e] bg-white rounded-full px-3 py-1 text-sm text-[#8e3e3e] font-semibold shadow-md z-10 min-w-[150px] text-center no-text-highlight">
-    {formatDate(record?.fields?.DATE)}
-  </div>
-)}
+) : !exactDate ? (
+  <div className="text-center text-xs text-[#6b7db3]">Date unknown</div>
+) : null}
 
             {/* Holiday badges - not selectable */}
             {holidayTags.length > 0 && (
@@ -1216,25 +1251,50 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
       <span className="sm:hidden">Prev</span>
     </Button>
 
-    {/* Date bubble */}
-    <div className="relative">
-      <div
-        className="
-          bg-white rounded-full
-          px-3 sm:px-4
-          py-0.5
-          min-w-[120px] sm:min-w-[140px]
-          border border-[#b66b6b]
-          flex items-center justify-center
-        "
+    {/* Integrated date menu */}
+    <div
+      ref={dateMenuRef}
+      className="relative z-30"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setDateMenuOpen(false)
+      }}
+    >
+      <button
+        type="button"
+        ref={dateMenuButtonRef}
+        aria-expanded={dateMenuOpen}
+        aria-controls="on-this-day-date-menu"
+        aria-label={`Date options for ${displayDate.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`}
+        onClick={() => setDateMenuOpen((open) => !open)}
+        className="bg-white rounded-full px-2 sm:px-3 h-8 md:h-9 min-w-[120px] sm:min-w-[150px] border border-[#b66b6b] flex items-center justify-center gap-1.5 text-[#8e3e3e] hover:bg-[#f9edf1] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 transition-colors"
       >
-        <span className="text-[#8e3e3e] text-sm font-medium">
-          {displayDate.toLocaleDateString("en-US", {
-            month: "long",
-            day: "numeric",
-          })}
+        <Calendar size={14} className="shrink-0" aria-hidden="true" />
+        <span className="text-xs sm:text-sm font-medium whitespace-nowrap">
+          {displayDate.toLocaleDateString("en-US", { month: "long", day: "numeric" })}
         </span>
-      </div>
+        <ChevronDown size={13} className={`shrink-0 transition-transform ${dateMenuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+      </button>
+
+      {dateMenuOpen && (
+        <div id="on-this-day-date-menu" className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 max-w-[calc(100vw-2rem)] bg-white rounded-xl border border-[#c5cae9] shadow-lg p-1.5 text-left">
+          {[
+            { label: "Jump to a date", Icon: Calendar, action: () => setDateToolsTab("calendar") },
+            { label: "Go to today", Icon: Clock, action: jumpToToday },
+            { label: "Date Calculator", Icon: Calculator, action: () => setDateCalcStart(selectedDateISO) },
+            { label: "Taylor Nation Timeline", Icon: Sparkles, action: () => setDateToolsTab("tn") },
+          ].map(({ label, Icon, action }) => (
+            <button
+              key={label}
+              type="button"
+              onClick={() => { setDateMenuOpen(false); action(); }}
+              className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-left text-sm text-[#3d3051] hover:bg-[#eef0fb] focus-visible:bg-[#eef0fb]"
+            >
+              <Icon size={15} className="text-[#6b7db3] shrink-0" aria-hidden="true" />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
 
     <Button
@@ -1252,18 +1312,8 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
     </Button>
   </div>
 
-  <div className="flex flex-wrap justify-center items-center gap-2 mt-2">
-
-  <button
-    type="button"
-    onClick={() => setShowDateTools(true)}
-    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#eef0fb] hover:bg-[#dde2f5] border border-[#c5cae9] text-[#6b7db3] text-xs font-medium px-3 h-11 md:h-8 shadow-sm transition-colors whitespace-nowrap"
-  >
-    <Calendar size={12} />
-    Date Tools
-  </button>
-
   {!isLoading && !isInitialLoad && approximateRecords.length > 0 && (
+    <div className="flex flex-wrap justify-center items-center gap-2 mt-2">
     <button
       type="button"
       onClick={() => jumpToSection("around-this-time")}
@@ -1272,9 +1322,8 @@ const hasGlobalHoliday = globalHolidayTagsForDay.length > 0
       Around This Time · {approximateRecords.length}
       <span aria-hidden="true">↓</span>
     </button>
+    </div>
   )}
-
-</div>
   {isTorontoMode && (
   <div className="flex justify-center mt-2">
     <button
@@ -1582,12 +1631,16 @@ className="relative transition-all duration-300 scroll-mt-20 xl:scroll-mt-8"
           {/* Modals */}
 <CalendarModal />
 <TNInfoModal />
-{showDateCalc && (
-  <DateCalculatorModal onClose={() => setShowDateCalc(false)} />
+{dateCalcStart !== null && (
+  <DateCalculatorModal
+    initialStartDate={dateCalcStart}
+    onClose={() => setDateCalcStart(null)}
+  />
 )}
-{showDateTools && (
+{dateToolsTab !== null && (
   <DateToolsModal
-    onClose={() => setShowDateTools(false)}
+    initialTab={dateToolsTab}
+    onClose={() => setDateToolsTab(null)}
     isTorontoMode={isTorontoMode}
     setIsTorontoMode={setIsTorontoMode}
     torontoDate={torontoDate}
