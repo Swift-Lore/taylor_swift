@@ -467,7 +467,13 @@ function RelatedEvents({ recordIds, connectionIds, currentPostId, currentDate, c
     );
     if (!sectionRecords.length) return <p className="text-sm text-[#6b7db3]">No related events found.</p>;
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      <div className={`grid gap-3 ${
+  sectionRecords.length === 1
+    ? "grid-cols-1"
+    : sectionRecords.length === 2
+      ? "grid-cols-1 md:grid-cols-2"
+      : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+}`}>
                 {sectionRecords.map((record) => {
                   const timing = getRelatedTime(currentDate, record.fields?.DATE,
                     currentDisplayDate, record.fields?.["Display Date"]);
