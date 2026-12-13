@@ -871,14 +871,15 @@ const twitterUrls = event?.TWITTER
     />
   )}
 
-  {Array.isArray(event["RELATED EVENTS"]) &&
-    event["RELATED EVENTS"].length > 0 && (
-      <RelatedEvents
-        key={`related-${postId}`}
-        recordIds={event["RELATED EVENTS"]}
-        currentPostId={postId}
-      />
-  )}
+    <RelatedEvents
+    key={`related-${postId}`}
+    recordIds={event["RELATED EVENTS"]}
+    connectionIds={[
+      ...(Array.isArray(event["CONNECTIONS"]) ? event["CONNECTIONS"] : []),
+      ...(Array.isArray(event["EVENT CONNECTIONS"]) ? event["EVENT CONNECTIONS"] : []),
+    ]}
+    currentPostId={postId}
+  />
 </div>
 
 {/* No Notes Fallback */}
