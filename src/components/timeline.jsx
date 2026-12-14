@@ -5,7 +5,7 @@ import FormattedText from "./FormattedText"
 import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock, HelpCircle, Sparkles, ChevronDown, Calculator } from "lucide-react"
 import { Button } from "./ui/Button"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState, useRef, useId } from "react"
 import axios from "axios"
 import "./timeline.css"
 import { SITE_UPDATES } from "./site-updates"
@@ -791,6 +791,29 @@ const handlePreviousDay = () => {
 
 // ===== Card component =====
 const TimelineCard = ({ record, index }) => {
+  const NOTES_PREVIEW_HEIGHT = 176
+  const notes = record.fields?.NOTES
+  const notesRef = useRef(null)
+  const notesId = useId()
+  const [notesExpanded, setNotesExpanded] = useState(false)
+  const [notesOverflow, setNotesOverflow] = useState(false)
+
+  useEffect(() => {
+    const element = notesRef.current
+    if (!element) return
+
+    const measureNotes = () => {
+      setNotesOverflow(element.scrollHeight > NOTES_PREVIEW_HEIGHT + 1)
+    }
+
+    measureNotes()
+    const observer = new ResizeObserver(measureNotes)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [notes])
+
+  const notesCollapsed = !notesExpanded && notesOverflow
+
   const approximateDate = record.fields?.["Display Date"]?.trim()
   const exactDate = approximateDate ? "" : normalizeCalculatorDate(record.fields?.DATE)
   const handleTagClick = (e, keyword) => {
@@ -952,16 +975,51 @@ onContextMenu={() => {
                 <FormattedText text={record?.fields?.EVENT || "Event description unavailable"} />
               </h3>
 
-              {record?.fields?.NOTES && (
-                <div className="text-xs md:text-sm text-center font-medium text-gray-700 leading-relaxed whitespace-pre-line">
-                  <FormattedText text={record.fields.NOTES} />
+              {notes && (
+                <div
+                  id={notesId}
+                  className="overflow-hidden"
+                  style={{
+                    maxHeight: notesExpanded ? undefined : NOTES_PREVIEW_HEIGHT,
+                    maskImage: notesCollapsed
+                      ? "linear-gradient(to bottom, black calc(100% - 32px), transparent 100%)"
+                      : undefined,
+                    WebkitMaskImage: notesCollapsed
+                      ? "linear-gradient(to bottom, black calc(100% - 32px), transparent 100%)"
+                      : undefined,
+                  }}
+                >
+                  <div ref={notesRef} className="text-xs md:text-sm text-center font-medium text-gray-700 leading-relaxed whitespace-pre-line">
+                    <FormattedText text={notes} />
+                  </div>
                 </div>
               )}
+            </div>
+    </Link>
+
+            {notesOverflow && (
+              <div className="flex justify-center mt-1">
+                <button
+                  type="button"
+                  aria-expanded={notesExpanded}
+                  aria-controls={notesId}
+                  onClick={() => setNotesExpanded((expanded) => !expanded)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#8e3e3e] hover:text-[#6b2e2e] hover:underline rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer select-none"
+                >
+                  {notesExpanded ? "Show less" : "Read more"}
+                  <ChevronDown
+                    size={14}
+                    aria-hidden="true"
+                    className={notesExpanded ? "rotate-180" : ""}
+                  />
+                </button>
+              </div>
+            )}
 
               {/* Keywords – clickable buttons */}
               {record?.fields?.KEYWORDS &&
                 record.fields.KEYWORDS.length > 0 && (
-                  <div className="flex flex-wrap gap-1 md:gap-1.5 justify-center keyword-container">
+                  <div className="flex flex-wrap gap-1 md:gap-1.5 justify-center keyword-container mt-2.5">
                     {record.fields.KEYWORDS.slice(0, 4).map((tag, tagIndex) => (
                       <button
                         key={tagIndex}
@@ -979,8 +1037,6 @@ onContextMenu={() => {
                     )}
                   </div>
                 )}
-            </div>
-    </Link>
     {connectionCount > 0 && (
       <Link
         to={`/post_details?id=${record.id}#connecting-the-dots`}
