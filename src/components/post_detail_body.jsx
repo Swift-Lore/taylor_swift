@@ -10,6 +10,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import "./post_detail_body.css";
 import AdSlot from "./adslot";
 import FormattedText from "./FormattedText";
+import { getEventCaptions, hasText } from "../lib/eventCaptions";
 import { setEventMetadata } from "../lib/pageMetadata";
 import {
   isLikelyImage,
@@ -868,7 +869,8 @@ const isErasTourShow =
   );
 
 const hasVideos = !!event.YOUTUBE;
-  const hasNotes = !!event.NOTES && event.NOTES.trim() !== "";
+  const hasNotes = hasText(event.NOTES);
+  const captions = getEventCaptions(event);
   const hasSources = nonImageLinks.length > 0 || sourceImages.length > 0;
   const instagramUrls = event?.INSTAGRAM
   ? event.INSTAGRAM.split(" || ")
@@ -982,7 +984,7 @@ const twitterUrls = event?.TWITTER
 </div>
 
 {/* No Notes Fallback */}
-  {!event.NOTES && (
+  {!hasNotes && captions.length === 0 && (
           <p className="mt-3 text-sm md:text-base text-[#8e3e3e] font-medium italic leading-relaxed px-2">
             No additional notes are available for this event yet, but more
             context may be added later as Swift Lore expands its archive of
@@ -1014,8 +1016,8 @@ const twitterUrls = event?.TWITTER
   </section>
 )}
 
-{/* NOTES + SOURCES */}
-      {(hasNotes || hasSources) && (
+{/* NOTES + CAPTIONS + SOURCES */}
+      {(hasNotes || captions.length > 0 || hasSources) && (
         <section className="max-w-6xl mx-auto px-4 mb-10">
           {hasNotes && (
             <div className="text-sm md:text-base text-[#111827] leading-relaxed mb-6 bg-white/70 rounded-xl p-4 border border-[#e3d5dd]">
@@ -1023,6 +1025,13 @@ const twitterUrls = event?.TWITTER
               {formatNotes(event.NOTES)}
             </div>
           )}
+
+          {captions.map(({ field, label, text }) => (
+            <section key={field} className="text-sm md:text-base text-[#111827] leading-relaxed mb-6 bg-white/70 rounded-xl p-4 border border-[#e3d5dd]">
+              <h2 className="font-semibold text-[#8e3e3e] mb-2">{label}</h2>
+              <div className="whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-left">{text}</div>
+            </section>
+          ))}
 
           {hasSources && (
             <div className="space-y-6">
