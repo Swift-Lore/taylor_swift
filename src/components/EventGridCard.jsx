@@ -39,13 +39,21 @@ export const EventDate = ({ post, className, onDateClick }) => post.exactDate &&
 
 export const EVENT_GRID_CLASS = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 items-start"
 
+function highlightText(text, query) {
+  return splitSearchHighlights(text, query).map((part, i) => part.match ? (
+    <mark key={i} className="bg-[#f6e2a0] text-inherit rounded-sm">{part.text}</mark>
+  ) : <span key={i}>{part.text}</span>)
+}
+
+export function SearchFormattedText({ text, query = "" }) {
+  return <FormattedText text={text} renderText={query.trim() ? value => highlightText(value, query) : undefined} />
+}
+
 export function EventPreview({ preview = [], query = "" }) {
   return preview.map(({ field, label, text }, index) => (
     <span key={field}>
       {index > 0 && "\n\n"}
-      {label ? <><strong>{label}: </strong>{splitSearchHighlights(text, query).map((part, i) => part.match ? (
-        <mark key={i} className="bg-[#f6e2a0] text-inherit rounded-sm">{part.text}</mark>
-      ) : <span key={i}>{part.text}</span>)}</> : <FormattedText text={text} />}
+      {label ? <><strong>{label}: </strong>{query.trim() ? highlightText(text, query) : text}</> : <SearchFormattedText text={text} query={query} />}
     </span>
   ))
 }
@@ -60,7 +68,7 @@ export default function EventGridCard({ post, onDateClick, onTagClick, query = "
       <Link to={eventUrl} className="relative flex flex-col cursor-pointer">
         <div className="px-3 pt-1 pb-2">
           <h3 className="text-[#8e3e3e] font-bold text-sm text-center line-clamp-2">
-            <FormattedText text={post.title} />
+            <SearchFormattedText text={post.title} query={query} />
           </h3>
         </div>
         {post.image && (
