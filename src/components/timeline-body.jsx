@@ -8,9 +8,8 @@ import { Button } from "./ui/Button"
 import AdSlot from "./adslot"
 import DateCalculatorModal from "./DateCalculatorModal"
 import { normalizeCalculatorDate } from "../lib/dateDifference"
-import FormattedText from "./FormattedText";
 import { buildEventSearchFormula, getEventPreview } from "../lib/eventCaptions";
-import EventGridCard, { EVENT_GRID_CLASS, EventDate, EventPreview, ConnectionIndicator, countConnections } from "./EventGridCard";
+import EventGridCard, { EVENT_GRID_CLASS, EventDate, EventPreview, SearchFormattedText, ConnectionIndicator, countConnections } from "./EventGridCard";
 
 // helper: convert "MM/DD/YYYY" -> "YYYY-MM-DD" for Airtable
 const parseMMDDYYYYToISO = (value) => {
@@ -618,7 +617,7 @@ const formattedPosts = response.data.records.map((record) => ({
   image: record.fields.IMAGE?.[0]?.url || null,
   year: record.fields.DATE ? new Date(record.fields.DATE).getFullYear() : "",
   keywords: record.fields.KEYWORDS || [],
-  preview: getEventPreview(record.fields),
+  preview: getEventPreview(record.fields, searchQuery),
   connectionCount: countConnections(record.fields),
 }))
 
@@ -914,7 +913,7 @@ const resetPagination = () => {
   // Both the homepage search and archive use the same grid cards.
   const renderGridCards = (items) => (
     <div className={EVENT_GRID_CLASS}>
-      {items.map(post => <EventGridCard key={post.id} post={post} onDateClick={openEventDate} onTagClick={handleTagClick} query={isSearchMode ? searchQuery : ""} />)}
+      {items.map(post => <EventGridCard key={post.id} post={post} onDateClick={openEventDate} onTagClick={handleTagClick} query={searchQuery} />)}
     </div>
   )
 
@@ -942,7 +941,7 @@ const resetPagination = () => {
                   <Link to={`/post_details?id=${post.id}`} className="block flex-1 min-w-0 cursor-pointer">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
                       <h3 className="text-[#b91c1c] font-medium text-sm line-clamp-1">
-                        <FormattedText text={post.title} />
+                        <SearchFormattedText text={post.title} query={searchQuery} />
                       </h3>
                       {post.location && (
                         <span className="text-[11px] text-[#6b7db3] line-clamp-1">
@@ -953,7 +952,7 @@ const resetPagination = () => {
 
                     {post.preview?.length > 0 && (
                       <p className="mt-1 text-[11px] text-[#6b7db3] line-clamp-2 whitespace-pre-line break-words [overflow-wrap:anywhere]">
-                        <EventPreview preview={post.preview} query={isSearchMode ? searchQuery : ""} />
+                        <EventPreview preview={post.preview} query={searchQuery} />
                       </p>
                     )}
 
