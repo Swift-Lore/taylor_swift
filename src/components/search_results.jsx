@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import axios from "axios"
 import { Button } from "./ui/Button"
 import FormattedText, { stripTextFormatting } from "./FormattedText";
+import { buildEventSearchFormula, getEventPreview } from "../lib/eventCaptions";
 
 // Helper: format Airtable date in UTC so it doesn't shift a day
 const formatAirtableDate = (isoDate) => {
@@ -53,22 +54,7 @@ export default function SearchResults() {
         setLoading(true)
         setError(null)
 
-        // Handle multiple search terms
-        const searchTerms = query.toLowerCase().split(' ').filter(term => term.length > 0)
-
-        // Create search conditions for each term across multiple fields
-        const searchConditions = searchTerms.map(term =>
-          `OR(
-        SEARCH("${term}", LOWER({EVENT})),
-        SEARCH("${term}", LOWER({NOTES})),
-        SEARCH("${term}", LOWER(ARRAYJOIN({KEYWORDS}, ", ")))
-      )`
-        )
-
-        // Combine all conditions with AND (all terms must match)
-        const filterFormula = searchConditions.length > 1
-          ? `AND(${searchConditions.join(', ')})`
-          : searchConditions[0]
+        const filterFormula = buildEventSearchFormula(query)
 
         const response = await axios.get(
           "/api/airtable?table=events",
@@ -231,10 +217,15 @@ export default function SearchResults() {
                 </div>
 
                 <div className="p-4 flex flex-col flex-grow">
-                  {/* Notes */}
-                  {record?.fields?.NOTES && (
-                    <p className="text-[#6b7db3] text-xs mb-2 line-clamp-2">
-                      <FormattedText text={record.fields.NOTES} />
+                  {/* Notes or matching caption */}
+                  {getEventPreview(record.fields, query).length > 0 && (
+                    <p className="text-[#6b7db3] text-xs mb-2 line-clamp-3 whitespace-pre-line break-words [overflow-wrap:anywhere]">
+                      {getEventPreview(record.fields, query).map(({ field, label, text }, index) => (
+                        <span key={field}>
+                          {index > 0 && "\n\n"}
+                          {label ? <><strong>{label}: </strong>{text}</> : <FormattedText text={text} />}
+                        </span>
+                      ))}
                     </p>
                   )}
 
