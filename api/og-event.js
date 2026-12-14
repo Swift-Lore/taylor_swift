@@ -1,5 +1,7 @@
 // Used by the existing crawler/social-preview rewrite in vercel.json.
 // Regular visitors continue to receive the existing React app.
+import { getEventCaptions } from '../src/lib/eventCaptions.js';
+
 const SITE_URL = 'https://www.swift-lore.com';
 
 function escapeHtml(value = '') {
@@ -59,14 +61,16 @@ export default async function handler(req, res) {
   event.EVENT || 'Taylor Swift Event'
 ).trim();
 
-const notes = stripTextFormatting(event.NOTES);
+const notes = stripTextFormatting(event.NOTES).trim();
+    const captions = getEventCaptions(event);
+    const summaryText = notes || captions.map(({ text }) => text).join(" ");
     const parsedDate = event.DATE ? new Date(event.DATE) : null;
     const date = event["Display Date"]?.trim()   ? event["Display Date"].trim()   : parsedDate && !Number.isNaN(parsedDate.getTime())
       ? parsedDate.toLocaleDateString('en-US', {
         month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
       }) : '';
     const fullTitle = `${title}${date ? ` — ${date}` : ''} | Swift Lore`;
-    const summary = [title, date, notes.replace(/\s+/g, ' ').trim()].filter(Boolean).join(' · ');
+    const summary = [title, date, summaryText.replace(/\s+/g, ' ').trim()].filter(Boolean).join(' · ');
     const description = summary.length > 160 ? `${summary.slice(0, 157).trimEnd()}...` : summary;
     const canonical = `${SITE_URL}/post_details?id=${id}`;
     const image = safeWebUrl(event.IMAGE?.[0]?.url) || `${SITE_URL}/images/swift_lore.png`;
@@ -103,6 +107,7 @@ const notes = stripTextFormatting(event.NOTES);
       ${date ? `<p>${escapeHtml(date)}</p>` : ''}
       ${keywords ? `<p>${escapeHtml(keywords)}</p>` : ''}
       ${notes ? `<div style="white-space: pre-wrap">${escapeHtml(notes)}</div>` : ''}
+      ${captions.map(({ label, text }) => `<section><h2>${escapeHtml(label)}</h2><div style="white-space: pre-wrap">${escapeHtml(text)}</div></section>`).join('\n')}
       ${sources.length ? `<section><h2>Sources</h2><ul>${sourceLinks}</ul></section>` : ''}
     </article>
     <nav><a href="${SITE_URL}/posts">Explore the full timeline</a></nav>
