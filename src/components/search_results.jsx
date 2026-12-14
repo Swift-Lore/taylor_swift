@@ -4,7 +4,10 @@ import { useEffect, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 import axios from "axios"
 import { Button } from "./ui/Button"
-import FormattedText, { stripTextFormatting } from "./FormattedText";
+import EventGridCard, { EVENT_GRID_CLASS, countConnections } from "./EventGridCard";
+import DateCalculatorModal from "./DateCalculatorModal";
+import { normalizeCalculatorDate } from "../lib/dateDifference";
+import { buildEventSearchFormula, getEventPreview } from "../lib/eventCaptions";
 
 // Helper: format Airtable date in UTC so it doesn't shift a day
 const formatAirtableDate = (isoDate) => {
@@ -31,9 +34,7 @@ export default function SearchResults() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  const handleReadMore = (postId) => {
-    navigate(`/post_details?id=${postId}`)
-  }
+  const [dateCalcStart, setDateCalcStart] = useState("")
 
   const handleTagClick = (e, keyword) => {
     e.stopPropagation();
@@ -53,22 +54,7 @@ export default function SearchResults() {
         setLoading(true)
         setError(null)
 
-        // Handle multiple search terms
-        const searchTerms = query.toLowerCase().split(' ').filter(term => term.length > 0)
-
-        // Create search conditions for each term across multiple fields
-        const searchConditions = searchTerms.map(term =>
-          `OR(
-        SEARCH("${term}", LOWER({EVENT})),
-        SEARCH("${term}", LOWER({NOTES})),
-        SEARCH("${term}", LOWER(ARRAYJOIN({KEYWORDS}, ", ")))
-      )`
-        )
-
-        // Combine all conditions with AND (all terms must match)
-        const filterFormula = searchConditions.length > 1
-          ? `AND(${searchConditions.join(', ')})`
-          : searchConditions[0]
+        const filterFormula = buildEventSearchFormula(query)
 
         const response = await axios.get(
           "/api/airtable?table=events",
@@ -198,68 +184,21 @@ export default function SearchResults() {
 
         {/* Search Results Grid */}
         {results.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mb-10">
-            {results.map((record) => (
-              <div
-                key={record.id}
-                className="bg-[#ffe8e8] rounded-xl overflow-hidden border border-[#ffcaca] flex flex-col hover:shadow-lg transition-shadow duration-200 cursor-pointer h-80"
-                onClick={() => handleReadMore(record.id)}
-              >
-                <div className="relative pt-1 h-48 flex flex-col">
-                  {/* Date Badge */}
-                  <div className="absolute -top-0.1 left-1/2 transform -translate-x-1/2 bg-white text-[#b91c1c] text-xs font-medium px-2 py-1 rounded-full z-10 min-w-[102px] text-center">
-                    {record.fields?.["Display Date"]?.trim() ||   formatAirtableDate(record?.fields?.DATE)}
-                  </div>
-
-                  {/* Title */}
-                  <div className="px-4 pt-6 pb-2 mt-2 mb-2">
-                    <h3 className="text-[#b91c1c] font-medium text-sm text-center line-clamp-2">
-                      <FormattedText text={record?.fields?.EVENT || 'Untitled Event'} />
-                    </h3>
-                  </div>
-
-                  {/* Image */}
-                  <div className="w-[90%] h-32 mx-auto rounded-[3%] flex items-center justify-center">
-                    {record?.fields?.IMAGE?.[0]?.url && (
-                      <img
-                        src={record.fields.IMAGE[0].url}
-                        alt={stripTextFormatting(record.fields.EVENT || 'Event image')}
-                        className="w-full h-full object-cover object-[center_30%] rounded-[3%]"
-                      />
-                    )}
-                  </div>
-                </div>
-
-                <div className="p-4 flex flex-col flex-grow">
-                  {/* Notes */}
-                  {record?.fields?.NOTES && (
-                    <p className="text-[#6b7db3] text-xs mb-2 line-clamp-2">
-                      <FormattedText text={record.fields.NOTES} />
-                    </p>
-                  )}
-
-                  {/* Tags */}
-                  <div className="mt-auto">
-                    <div className="flex flex-wrap gap-2">
-                      {record?.fields?.KEYWORDS?.slice(0, 3).map((keyword, index) => (
-                        <span
-                          key={index}
-                          className="bg-[#8a9ac7] text-white text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap cursor-pointer hover:bg-[#6b7db3] transition-colors"
-                          onClick={(e) => handleTagClick(e, keyword)}
-                        >
-                          {keyword}
-                        </span>
-                      ))}
-                      {record?.fields?.KEYWORDS?.length > 3 && (
-                        <span className="bg-gray-300 text-gray-600 text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap">
-                          +{record.fields.KEYWORDS.length - 3}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div className={`${EVENT_GRID_CLASS} mb-10`}>
+            {results.map((record) => {
+              const fields = record.fields || {}
+              const post = {
+                id: record.id,
+                title: fields.EVENT || "Untitled Event",
+                date: fields["Display Date"]?.trim() || formatAirtableDate(fields.DATE),
+                exactDate: fields["Display Date"]?.trim() ? "" : normalizeCalculatorDate(fields.DATE),
+                image: fields.IMAGE?.[0]?.url || null,
+                keywords: fields.KEYWORDS || [],
+                preview: getEventPreview(fields, query),
+                connectionCount: countConnections(fields),
+              }
+              return <EventGridCard key={post.id} post={post} onDateClick={setDateCalcStart} onTagClick={handleTagClick} query={query} />
+            })}
           </div>
         )}
 
@@ -272,6 +211,7 @@ export default function SearchResults() {
           </div>
         )}
       </div>
+      {dateCalcStart && <DateCalculatorModal initialStartDate={dateCalcStart} onClose={() => setDateCalcStart("")} />}
     </section>
   )
 }

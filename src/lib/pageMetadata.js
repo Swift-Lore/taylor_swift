@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { stripTextFormatting } from "../components/FormattedText";
+import { getEventCaptions } from "./eventCaptions";
 
 const SITE_URL = "https://www.swift-lore.com";
 const DEFAULT_IMAGE = `${SITE_URL}/images/swift_lore.png`;
@@ -73,7 +74,7 @@ export function setEventMetadata(event, id) {
   event.EVENT || "Taylor Swift Event"
 ).trim();
 
-const notes = stripTextFormatting(event.NOTES);
+const notes = stripTextFormatting(event.NOTES).trim() || getEventCaptions(event).map(({ text }) => text).join(" ");
   const parsedDate = event.DATE ? new Date(event.DATE) : null;
   const date = event["Display Date"]?.trim()   ? event["Display Date"].trim()   : parsedDate && !Number.isNaN(parsedDate.getTime())
     ? parsedDate.toLocaleDateString("en-US", {

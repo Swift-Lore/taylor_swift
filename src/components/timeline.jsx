@@ -2,6 +2,7 @@
 
 import RecentEvents from "./RecentEvents"
 import FormattedText from "./FormattedText"
+import { getEventPreview } from "../lib/eventCaptions"
 import { ChevronLeft, ChevronRight, Calendar, Star, Zap, Clock, HelpCircle, Sparkles, ChevronDown, Calculator } from "lucide-react"
 import { Button } from "./ui/Button"
 import { useNavigate, Link, useSearchParams } from "react-router-dom"
@@ -792,7 +793,8 @@ const handlePreviousDay = () => {
 // ===== Card component =====
 const TimelineCard = ({ record, index }) => {
   const NOTES_PREVIEW_HEIGHT = 176
-  const notes = record.fields?.NOTES
+  const preview = getEventPreview(record.fields)
+  const previewKey = JSON.stringify(preview)
   const notesRef = useRef(null)
   const notesId = useId()
   const [notesExpanded, setNotesExpanded] = useState(false)
@@ -800,17 +802,24 @@ const TimelineCard = ({ record, index }) => {
 
   useEffect(() => {
     const element = notesRef.current
-    if (!element) return
+    if (!element) {
+      setNotesOverflow(false)
+      return
+    }
 
     const measureNotes = () => {
       setNotesOverflow(element.scrollHeight > NOTES_PREVIEW_HEIGHT + 1)
     }
 
     measureNotes()
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", measureNotes)
+      return () => window.removeEventListener("resize", measureNotes)
+    }
     const observer = new ResizeObserver(measureNotes)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [notes])
+  }, [previewKey])
 
   const notesCollapsed = !notesExpanded && notesOverflow
 
@@ -975,7 +984,7 @@ onContextMenu={() => {
                 <FormattedText text={record?.fields?.EVENT || "Event description unavailable"} />
               </h3>
 
-              {notes && (
+              {preview.length > 0 && (
                 <div
                   id={notesId}
                   className="overflow-hidden"
@@ -989,15 +998,24 @@ onContextMenu={() => {
                       : undefined,
                   }}
                 >
-                  <div ref={notesRef} className="text-xs md:text-sm text-center font-medium text-gray-700 leading-relaxed whitespace-pre-line">
-                    <FormattedText text={notes} />
+                  <div ref={notesRef} className="text-xs md:text-sm text-center font-medium text-gray-700 leading-relaxed whitespace-pre-line break-words [overflow-wrap:anywhere]">
+                    {preview.map(({ field, label, text }) => (
+                      <div key={field} className="[&+&]:mt-3">
+                        {label ? (
+                          <>
+                            <div className="font-semibold text-[#8e3e3e] mb-1">{label}</div>
+                            <div className="whitespace-pre-wrap">{text}</div>
+                          </>
+                        ) : <FormattedText text={text} />}
+                      </div>
+                    ))}
                   </div>
                 </div>
               )}
             </div>
     </Link>
 
-            {notesOverflow && (
+            {preview.length > 0 && notesOverflow && (
               <div className="flex justify-center mt-1">
                 <button
                   type="button"

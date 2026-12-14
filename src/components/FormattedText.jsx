@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function FormattedText({ text }) {
+export default function FormattedText({ text, renderText = (value) => value }) {
   if (text == null) return null;
 
   const parts = String(text).split(
@@ -17,7 +17,7 @@ export default function FormattedText({ text }) {
         ) {
           return (
             <strong key={index}>
-              {part.slice(2, -2)}
+              {renderText(part.slice(2, -2))}
             </strong>
           );
         }
@@ -29,14 +29,14 @@ export default function FormattedText({ text }) {
         ) {
           return (
             <em key={index}>
-              {part.slice(1, -1)}
+              {renderText(part.slice(1, -1))}
             </em>
           );
         }
 
         return (
           <React.Fragment key={index}>
-            {part}
+            {renderText(part)}
           </React.Fragment>
         );
       })}
