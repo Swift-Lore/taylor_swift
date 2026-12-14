@@ -9,6 +9,7 @@ import AdSlot from "./adslot"
 import DateCalculatorModal from "./DateCalculatorModal"
 import { normalizeCalculatorDate } from "../lib/dateDifference"
 import FormattedText, { stripTextFormatting } from "./FormattedText";
+import { buildEventSearchFormula, getEventPreview } from "../lib/eventCaptions";
 
 // helper: convert "MM/DD/YYYY" -> "YYYY-MM-DD" for Airtable
 const parseMMDDYYYYToISO = (value) => {
@@ -577,16 +578,7 @@ if (isCompleteMonthDay(monthDay)) {
 
         // basic search (when not in "search mode")
         if (searchQuery.trim() && !isSearchMode) {
-          const capitalizedQuery =
-            searchQuery.trim().charAt(0).toUpperCase() +
-            searchQuery.trim().slice(1)
-
-          const searchFormula = `OR(
-            FIND('${capitalizedQuery}', {EVENT}) > 0,
-            FIND('${capitalizedQuery}', {LOCATION}) > 0,
-            FIND('${capitalizedQuery}', {CATEGORY}) > 0,
-            FIND('${capitalizedQuery}', ARRAYJOIN({KEYWORDS}, ',')) > 0
-          )`
+          const searchFormula = buildEventSearchFormula(searchQuery, true)
 
           clauses.push(searchFormula)
         }
@@ -644,7 +636,7 @@ const formattedPosts = response.data.records.map((record) => ({
   image: record.fields.IMAGE?.[0]?.url || null,
   year: record.fields.DATE ? new Date(record.fields.DATE).getFullYear() : "",
   keywords: record.fields.KEYWORDS || [],
-  notes: record.fields.NOTES || null,
+  preview: getEventPreview(record.fields),
   connectionCount: countConnections(record.fields),
 }))
 
@@ -737,24 +729,7 @@ if (reset) {
   setSearchOffsetIndex(0)
 }
 
-        const searchTerms = searchQuery
-          .trim()
-          .toLowerCase()
-          .split(" ")
-          .filter((term) => term.length > 0)
-
-        const searchConditions = searchTerms.map(
-          (term) => `OR(
-          SEARCH("${term}", LOWER({EVENT})),
-          SEARCH("${term}", LOWER({NOTES})),
-          SEARCH("${term}", LOWER(ARRAYJOIN({KEYWORDS}, ", ")))
-        )`
-        )
-
-        const filterFormula =
-          searchConditions.length > 1
-            ? `AND(${searchConditions.join(", ")})`
-            : searchConditions[0]
+        const filterFormula = buildEventSearchFormula(searchQuery)
 
         const currentSearchOffset = searchOffsetHistory[searchOffsetIndex]
 
@@ -801,7 +776,7 @@ if (hasMore && searchOffsetIndex === searchOffsetHistory.length - 1) {
             ? new Date(record.fields.DATE).getFullYear()
             : "",
           keywords: record.fields.KEYWORDS || [],
-          notes: record.fields.NOTES || null,
+          preview: getEventPreview(record.fields, searchQuery),
           connectionCount: countConnections(record.fields),
         }))
 
@@ -1001,9 +976,14 @@ const resetPagination = () => {
           </div>
 
           <div className="px-3 pb-3 pt-2 flex flex-col flex-grow border-t border-[#f0d0d3]">
-            {post.notes && (
-              <div className="text-[#4b4b63] text-xs mb-2 line-clamp-4 whitespace-pre-line">
-                <FormattedText text={post.notes} />
+            {post.preview?.length > 0 && (
+              <div className="text-[#4b4b63] text-xs mb-2 line-clamp-4 whitespace-pre-line break-words [overflow-wrap:anywhere]">
+                {post.preview.map(({ field, label, text }, index) => (
+                  <span key={field}>
+                    {index > 0 && "\n\n"}
+                    {label ? <><strong>{label}: </strong>{text}</> : <FormattedText text={text} />}
+                  </span>
+                ))}
               </div>
             )}
 
@@ -1061,9 +1041,14 @@ const resetPagination = () => {
                       )}
                     </div>
 
-                    {post.notes && (
-                      <p className="mt-1 text-[11px] text-[#6b7db3] line-clamp-2 whitespace-pre-line">
-                        <FormattedText text={post.notes} />
+                    {post.preview?.length > 0 && (
+                      <p className="mt-1 text-[11px] text-[#6b7db3] line-clamp-2 whitespace-pre-line break-words [overflow-wrap:anywhere]">
+                        {post.preview.map(({ field, label, text }, index) => (
+                  <span key={field}>
+                    {index > 0 && "\n\n"}
+                    {label ? <><strong>{label}: </strong>{text}</> : <FormattedText text={text} />}
+                  </span>
+                ))}
                       </p>
                     )}
 
