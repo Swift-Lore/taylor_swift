@@ -957,7 +957,7 @@ const twitterUrls = event?.TWITTER
   </div>
 )}
 
-{/* Nearby Events and Related Events */}
+{/* Nearby Events and Related Events (including Airtable reciprocal links) */}
 <div className="mt-5 flex flex-wrap items-start gap-2">
   {event?.DATE && (
     <NearbyEvents
@@ -974,7 +974,10 @@ const twitterUrls = event?.TWITTER
     currentDate={event.DATE}
     currentDisplayDate={event["Display Date"]}
     jumpToConnections={location.hash === "#connecting-the-dots"}
-    recordIds={event["RELATED EVENTS"]}
+    recordIds={[
+      ...(Array.isArray(event["RELATED EVENTS"]) ? event["RELATED EVENTS"] : []),
+      ...(Array.isArray(event["From field: Related Events"]) ? event["From field: Related Events"] : []),
+    ]}
     connectionIds={[
       ...(Array.isArray(event["CONNECTIONS"]) ? event["CONNECTIONS"] : []),
       ...(Array.isArray(event["EVENT CONNECTIONS"]) ? event["EVENT CONNECTIONS"] : []),
